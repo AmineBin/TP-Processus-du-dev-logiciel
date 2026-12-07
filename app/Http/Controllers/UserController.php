@@ -57,9 +57,14 @@ class UserController extends Controller
     }
 
     /** Affiche le formulaire de création d’un compte. */
-    public function showRegistrationForm(): View
+    public function showRegistrationForm(Request $request): View
     {
-        return view('register');
+        $roleDemande = $request->query('role');
+        $rolesAutorises = [Role::USER_CODE, Role::ORGANIZER_CODE];
+
+        return view('register', [
+            'roleParDefaut' => in_array($roleDemande, $rolesAutorises, true) ? $roleDemande : Role::USER_CODE,
+        ]);
     }
 
     /** Crée un compte standard sans accepter de rôle fourni par le client. */

@@ -84,14 +84,14 @@
             <div class="role-options">
                 <label class="role-option">
                     <input type="radio" name="role" value="UTILISATEUR"
-                        {{ old('role', 'UTILISATEUR') === 'UTILISATEUR' ? 'checked' : '' }}>
+                        {{ old('role', $roleParDefaut ?? 'UTILISATEUR') === 'UTILISATEUR' ? 'checked' : '' }}
                     <span>Utilisateur</span>
                     <small>Participer aux tournois</small>
                 </label>
 
                 <label class="role-option">
                     <input type="radio" name="role" value="ORGANISATEUR"
-                        {{ old('role') === 'ORGANISATEUR' ? 'checked' : '' }}>
+                        {{ old('role', $roleParDefaut ?? 'UTILISATEUR') === 'ORGANISATEUR' ? 'checked' : '' }}
                     <span>Organisateur</span>
                     <small>Créer et gérer des tournois</small>
                 </label>

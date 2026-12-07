@@ -66,10 +66,19 @@
             Se connecter
         </button>
 
-        <p>
-            Pas encore de compte ?
-            <a href="{{ route('register') }}">Créer un compte</a>
-        </p>
+        <div class="account-choice">
+            <p>Pas encore de compte ? Je veux&nbsp;:</p>
+            <div class="account-choice-buttons">
+                <a class="account-choice-btn" href="{{ route('register', ['role' => 'UTILISATEUR']) }}">
+                    <span>Participer</span>
+                    <small>Compte utilisateur</small>
+                </a>
+                <a class="account-choice-btn" href="{{ route('register', ['role' => 'ORGANISATEUR']) }}">
+                    <span>Organiser</span>
+                    <small>Compte organisateur</small>
+                </a>
+            </div>
+        </div>
 
     </form>
 
