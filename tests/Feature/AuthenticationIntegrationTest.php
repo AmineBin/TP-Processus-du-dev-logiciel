@@ -69,6 +69,18 @@ class AuthenticationIntegrationTest extends TestCase
         $this->get('/login')->assertRedirect('/home');
     }
 
+    public function test_only_admins_see_the_organizer_validation_link_on_home(): void
+    {
+        $user = User::where('email', 'test@example.com')->firstOrFail();
+        $this->actingAs($user)->get('/home')
+            ->assertOk()->assertDontSee('Valider les organisateurs');
+
+        $admin = User::where('email', 'admin@example.com')->firstOrFail();
+        $this->actingAs($admin)->get('/home')
+            ->assertOk()->assertSee('Valider les organisateurs')
+            ->assertSee(route('admin.panel'));
+    }
+
     public function test_invalid_credentials_return_errors_without_authenticating(): void
     {
         $this->from('/login')->post('/login', [
