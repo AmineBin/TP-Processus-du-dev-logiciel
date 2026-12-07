@@ -41,7 +41,23 @@
 
     <section class="leaderboard-section" aria-labelledby="leaderboard-title">
         <h2 id="leaderboard-title">Meilleurs joueurs</h2>
-        <p class="leaderboard-intro">Classement de démonstration avec des données statiques.</p>
+        <p class="leaderboard-intro">Classement de démonstration par catégorie de tournoi.</p>
+
+        <div class="leaderboard-category-bar">
+            <form method="GET" action="{{ route('leaderboard') }}" class="leaderboard-category-form" id="leaderboard-category-form">
+                <label for="leaderboard-category">Catégorie</label>
+                <select id="leaderboard-category" name="categorie" data-autosubmit="true">
+                    @foreach ($categoryOptions as $option)
+                        <option value="{{ $option['value'] }}" @selected($selectedCategory === $option['value'])>{{ $option['label'] }}</option>
+                    @endforeach
+                </select>
+                <noscript><button type="submit" class="btn-secondary leaderboard-category-submit">Afficher</button></noscript>
+            </form>
+            <p class="leaderboard-current-category" aria-live="polite">
+                Catégorie affichée : <span class="leaderboard-category-name">{{ $selectedLabel }}</span>
+            </p>
+        </div>
+
         <div class="leaderboard-controls">
             <label for="leaderboard-limit">Nombre de joueurs</label>
             <select id="leaderboard-limit">
@@ -68,7 +84,13 @@
                 </li>
             @endforeach
         </ul>
-        <p class="leaderboard-range" id="leaderboard-range" aria-live="polite">Affichage 1 à 10 sur {{ count($leaderboard) }}</p>
+        <p class="leaderboard-range" id="leaderboard-range" aria-live="polite">
+            @if (count($leaderboard) === 0)
+                Aucun joueur à afficher.
+            @else
+                Affichage 1 à {{ min(10, count($leaderboard)) }} sur {{ count($leaderboard) }}
+            @endif
+        </p>
         <noscript><p class="leaderboard-intro">Active JavaScript pour choisir le nombre de joueurs et utiliser les flèches.</p></noscript>
     </section>
 </main>

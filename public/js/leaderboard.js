@@ -1,4 +1,14 @@
 (() => {
+    const categorySelect = document.querySelector('#leaderboard-category[data-autosubmit="true"]');
+    if (categorySelect) {
+        categorySelect.addEventListener('change', () => {
+            const form = categorySelect.closest('form');
+            if (form) {
+                form.submit();
+            }
+        });
+    }
+
     const track = document.querySelector('#leaderboard-track');
     const limitSelect = document.querySelector('#leaderboard-limit');
     const previousButton = document.querySelector('#leaderboard-previous');
