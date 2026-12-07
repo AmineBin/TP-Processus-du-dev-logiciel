@@ -21,6 +21,9 @@
     @if (auth()->user()->isOrganizer())
         <a class="back" href="{{ route('tournaments.create') }}">Créer un tournoi</a>
     @endif
+    @if (auth()->user()->isAdmin())
+        <a class="btn-secondary" href="{{ route('admin.panel') }}">Valider les organisateurs</a>
+    @endif
     <a class="back" href="{{ route('sport') }}">Voir tous les tournois</a>
 
     @foreach ($categories as $categorie)
