@@ -35,7 +35,7 @@ class AuthenticationIntegrationTest extends TestCase
 
         $this->withSession(['utilisateur_id' => $user->id]);
 
-        foreach (['/home', '/sport/fps', "/tournoi/{$tournamentId}/inscription"] as $url) {
+        foreach (['/home', '/leaderboard', '/sport/fps', "/tournoi/{$tournamentId}/inscription"] as $url) {
             $this->get($url)->assertRedirect('/login');
         }
 
@@ -67,6 +67,33 @@ class AuthenticationIntegrationTest extends TestCase
         $this->get('/sport/fps')->assertOk()->assertSee('Tournoi FPS de démonstration');
         $this->get('/')->assertRedirect('/home');
         $this->get('/login')->assertRedirect('/home');
+    }
+
+    public function test_leaderboard_shows_static_ranks_in_requested_order(): void
+    {
+        $user = User::where('email', 'test@example.com')->firstOrFail();
+        $this->actingAs($user)->get('/home')
+            ->assertOk()->assertSee(route('leaderboard'), false)->assertSee('Voir le classement');
+
+        $response = $this->get(route('leaderboard'))
+            ->assertOk()
+            ->assertSee('Astra')
+            ->assertSee('rank-master')
+            ->assertSee('value="10" selected>10</option>', false)
+            ->assertSee('value="20"', false)
+            ->assertSee('value="30"', false)
+            ->assertSee('data-leaderboard-index="9"', false)
+            ->assertSee('aria-label="Page précédente"', false)
+            ->assertSee('aria-label="Page suivante"', false)
+            ->assertViewHas('ranks', fn ($ranks) => array_column($ranks, 'name') === [
+                'Fer', 'Bronze', 'Argent', 'Or', 'Platine', 'Diamant', 'Immortel', 'MAÎTRE',
+            ])
+            ->assertViewHas('leaderboard', fn ($players) => count($players) === 30);
+
+        $this->assertMatchesRegularExpression(
+            '/data-leaderboard-index="10"\s+hidden/',
+            $response->getContent(),
+        );
     }
 
     public function test_only_admins_see_the_organizer_validation_link_on_home(): void

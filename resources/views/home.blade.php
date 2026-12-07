@@ -25,6 +25,7 @@
     @if (auth()->user()->isAdmin())
         <a class="btn-secondary" href="{{ route('admin.panel') }}">Valider les organisateurs</a>
     @endif
+    <a class="btn-secondary" href="{{ route('leaderboard') }}">Voir le classement</a>
     <a class="back" href="{{ route('sport') }}">Voir tous les tournois</a>
 
     @foreach ($categories as $categorie)
