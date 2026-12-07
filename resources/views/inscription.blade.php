@@ -1,28 +1,16 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Inscription au tournoi - {{ $tournoi->nom }}</title>
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/registrations.css') }}">
-</head>
-<body>
-<header class="header">
-    @include('partials.profile-link')
-    <h1>Inscription au tournoi</h1>
-    <p>Retrouve ta participation ou confirme ton inscription.</p>
-</header>
+@extends('layouts.app')
 
-<main class="container">
+@section('title', 'Inscription au tournoi - '.$tournoi->nom)
+@section('heading', 'Inscription au tournoi')
+@section('subheading', 'Retrouve ta participation ou confirme ton inscription.')
+
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/registrations.css') }}">
+@endpush
+
+@section('content')
     <a class="back" href="{{ route('sport', ['name' => $tournoi->category ? \Illuminate\Support\Str::slug($tournoi->category->nom) : null]) }}">← Retour aux tournois</a>
 
-    @if (session('error'))
-        <p class="error" role="alert">{{ session('error') }}</p>
-    @endif
-    @if (session('success'))
-        <p class="success" role="status">{{ session('success') }}</p>
-    @endif
 
     <article class="tournament-card">
         <div class="tournament-banner">{{ strtoupper($tournoi->nom) }}</div>
@@ -68,7 +56,4 @@
             @endif
         </div>
     </article>
-</main>
-<footer class="footer"><p>© {{ date('Y') }} - Sport &amp; Tournois</p></footer>
-</body>
-</html>
+@endsection

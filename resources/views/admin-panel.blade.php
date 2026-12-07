@@ -1,38 +1,11 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Panneau d'administration</title>
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-</head>
-<body>
-<header class="header">
-    <h1>Panneau d'administration</h1>
-    <p>Demandes d'inscription en attente</p>
-</header>
+@extends('layouts.app')
 
-<main class="admin-panel">
-    <a class="back" href="{{ route('home') }}">Retour aux catégories</a>
+@section('title', "Panneau d'administration")
+@section('heading', "Panneau d'administration")
+@section('subheading', "Demandes d'inscription en attente")
+@section('main-class', 'admin-panel')
 
-    @if (session('status'))
-        <p class="admin-message admin-message-success" role="status">{{ session('status') }}</p>
-    @endif
-
-    @if (session('error'))
-        <p class="admin-message admin-message-error" role="alert">{{ session('error') }}</p>
-    @endif
-
-    @if ($errors->any())
-        <div class="admin-message admin-message-error" role="alert">
-            <ul>
-                @foreach ($errors->getMessages() as $messages)
-                    <li>{{ $messages[0] }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
+@section('content')
     <section class="admin-card" aria-labelledby="registration-requests-title">
         <div class="admin-card-header">
             <h2 id="registration-requests-title">Demandes d'inscription</h2>
@@ -43,7 +16,7 @@
                     <a class="admin-filter {{ $statut === $code ? 'is-active' : '' }}"
                        href="{{ route('admin.panel', ['status' => $code]) }}"
                        @if ($statut === $code) aria-current="page" @endif>
-                        {{ __(str_replace('_', ' ', $code)) }}
+                        {{ str_replace('_', ' ', $code) }}
                         @if ($code === \App\Models\OrganizerRequest::PENDING)
                             ({{ $enAttente }})
                         @endif
@@ -91,7 +64,7 @@
                             <div class="request-actions" aria-label="Actions pour {{ $demande->prenom }} {{ $demande->nom }}">
                                 <form method="POST" action="{{ route('admin.panel.approve', $demande->id) }}">
                                     @csrf
-                                    <button type="submit" class="button-accept">Accepter</button>
+                                    <button type="submit" class="btn button-accept">Accepter</button>
                                 </form>
 
                                 {{-- Le motif est obligatoire côté serveur : il doit être saisi avant le refus. --}}
@@ -101,7 +74,7 @@
                                         @csrf
                                         <label for="reason-{{ $demande->id }}">Motif du refus</label>
                                         <textarea id="reason-{{ $demande->id }}" name="reason" rows="3" maxlength="500" required></textarea>
-                                        <button type="submit" class="button-refuse">Confirmer le refus</button>
+                                        <button type="submit" class="btn btn-danger">Confirmer le refus</button>
                                     </form>
                                 </details>
                             </div>
@@ -117,10 +90,4 @@
             {{ $demandes->links() }}
         </div>
     @endif
-</main>
-
-<footer class="footer">
-    <p>© {{ date('Y') }} - Sport &amp; Tournois</p>
-</footer>
-</body>
-</html>
+@endsection

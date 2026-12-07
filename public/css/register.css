@@ -5,12 +5,7 @@
 
 .register-page .header {
     padding: 35px 20px;
-    background: linear-gradient(
-        125deg,
-        #5140c9,
-        #7867f0 55%,
-        #00bdb8
-    );
+    background: var(--gradient-brand);
 }
 
 .register-page .header h1 {
@@ -39,11 +34,11 @@
     margin-bottom: 0;
     padding: 2rem;
 
-    border: 1px solid #30364a;
+    border: 1px solid var(--border);
     border-radius: 14px;
 
-    background: #191d29;
-    color: #eef0f7;
+    background: var(--surface);
+    color: var(--text);
 
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
 }
@@ -57,7 +52,7 @@
 
 .register-form label {
     margin: 5px 0;
-    color: #eef0f7;
+    color: var(--text);
     font-size: 0.9rem;
     font-weight: 600;
 }
@@ -70,11 +65,11 @@
 
     padding: 12px 14px;
 
-    border: 1px solid #30364a;
+    border: 1px solid var(--border);
     border-radius: 9px;
 
-    background: #0f1117;
-    color: #eef0f7;
+    background: var(--bg);
+    color: var(--text);
 
     font-size: 1rem;
 
@@ -82,21 +77,21 @@
 }
 
 .register-form input::placeholder {
-    color: #7e8599;
+    color: var(--muted-dim);
 }
 
 .register-form input:hover {
-    border-color: #4a526b;
+    border-color: var(--border-strong);
 }
 
 .register-form input:focus {
-    border-color: #7867f0;
+    border-color: var(--primary);
     outline: none;
     box-shadow: 0 0 0 3px rgba(120, 103, 240, 0.18);
 }
 
 .register-form input:focus-visible {
-    outline: 2px solid #00cec9;
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
 
@@ -137,19 +132,19 @@
     min-height: 135px;
     padding: 18px;
 
-    border: 1px solid #30364a;
+    border: 1px solid var(--border);
     border-radius: 14px;
 
-    background: #191d29;
-    color: #eef0f7;
+    background: var(--surface);
+    color: var(--text);
 
     cursor: pointer;
     transition: 0.2s ease;
 }
 
 .register-form .role-option:hover {
-    background: #222738;
-    border-color: #7867f0;
+    background: var(--surface-hover);
+    border-color: var(--primary);
     transform: translateY(-3px);
 }
 
@@ -159,18 +154,18 @@
     min-height: 20px;
     margin: 0;
 
-    accent-color: #7867f0;
+    accent-color: var(--primary);
     cursor: pointer;
 }
 
 .register-form .role-option span {
-    color: #eef0f7;
+    color: var(--text);
     font-size: 1.1rem;
     font-weight: 700;
 }
 
 .register-form .role-option small {
-    color: #9ba3b7;
+    color: var(--muted);
     font-size: 0.9rem;
     line-height: 1.5;
 }
@@ -178,18 +173,18 @@
 /* Carte sélectionnée */
 
 .register-form .role-option:has(input:checked) {
-    border: 2px solid #7867f0;
-    background: rgba(120, 103, 240, 0.12);
+    border: 2px solid var(--primary);
+    background: var(--info-soft);
 
     box-shadow: 0 0 0 3px rgba(120, 103, 240, 0.1);
 }
 
 .register-form .role-option:has(input:checked) span {
-    color: #a99eff;
+    color: var(--primary-light);
 }
 
 .register-form .role-option:focus-within {
-    outline: 2px solid #00cec9;
+    outline: 2px solid var(--accent);
     outline-offset: 3px;
 }
 
@@ -197,7 +192,7 @@
 
 .register-form .role-note {
     margin-top: 10px;
-    color: #9ba3b7;
+    color: var(--muted);
     font-size: 0.9rem;
     line-height: 1.5;
 }
@@ -215,8 +210,8 @@
     border: 1px solid rgba(239, 68, 68, 0.4);
     border-radius: 9px;
 
-    background: rgba(239, 68, 68, 0.12);
-    color: #fca5a5;
+    background: var(--danger-soft);
+    color: var(--danger-light);
 
     font-size: 0.9rem;
     line-height: 1.5;
@@ -246,7 +241,7 @@
     border: 1px solid transparent;
     border-radius: 9px;
 
-    background: #7867f0;
+    background: var(--primary);
     color: white;
 
     font-size: 1rem;
@@ -257,13 +252,13 @@
 }
 
 .register-form > button:hover {
-    background: #6352df;
+    background: var(--primary-hover);
     transform: translateY(-2px);
     box-shadow: 0 7px 20px rgba(120, 103, 240, 0.25);
 }
 
 .register-form > button:focus-visible {
-    outline: 2px solid #00cec9;
+    outline: 2px solid var(--accent);
     outline-offset: 3px;
 }
 
@@ -275,7 +270,7 @@
     grid-column: 1 / -1;
 
     margin: 0;
-    color: #9ba3b7;
+    color: var(--muted);
 
     font-size: 0.9rem;
     text-align: center;
@@ -284,13 +279,13 @@
 }
 
 .register-form > p a {
-    color: #00cec9;
+    color: var(--accent);
     font-weight: 700;
     transition: color 0.2s ease;
 }
 
 .register-form > p a:hover {
-    color: #7867f0;
+    color: var(--primary);
     text-decoration: underline;
 }
 

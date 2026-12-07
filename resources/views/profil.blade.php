@@ -1,19 +1,15 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mon profil</title>
+@extends('layouts.app')
+
+@section('title', 'Mon profil')
+@section('heading', 'Mon profil')
+@section('subheading', 'Retrouve tes informations personnelles et tes inscriptions.')
+
+@push('styles')
     <link rel="stylesheet" href="{{ asset('css/profil.css') }}">
     <link rel="stylesheet" href="{{ asset('css/registrations.css') }}">
-</head>
-<body>
-<header class="header">
-    <h1>Mon profil</h1>
-    <p>Retrouve tes informations personnelles et tes inscriptions.</p>
-</header>
+@endpush
 
-<main class="container">
+@section('content')
     <a href="{{ route('home') }}" class="back">← Retour à l'accueil</a>
     <section class="section">
         <h2>Mes informations personnelles</h2>
@@ -61,7 +57,4 @@
             </form>
         </div>
     </section>
-</main>
-<footer class="footer"><p>© {{ date('Y') }} - Plateforme de tournois</p></footer>
-</body>
-</html>
+@endsection

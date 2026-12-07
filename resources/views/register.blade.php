@@ -1,38 +1,17 @@
-<!DOCTYPE html>
-<html lang="fr">
+@extends('layouts.app')
 
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Création de compte</title>
+@section('title', 'Création de compte')
+@section('heading', 'Création de compte')
+@section('body-class', 'register-page')
 
+@push('styles')
     <link rel="stylesheet" href="{{ asset('css/login.css') }}">
     <link rel="stylesheet" href="{{ asset('css/register.css') }}">
-</head>
+@endpush
 
-<body class="register-page">
-
-<header class="header">
-    <h1>Création de compte</h1>
-</header>
-
-<main class="container">
-
+@section('content')
     <form method="POST" action="{{ route('register.store') }}" class="card form-card register-form">
-
         @csrf
-
-        @if (session('error'))
-            <p class="error-message">{{ session('error') }}</p>
-        @endif
-
-        @if ($errors->any())
-            <div class="error-message">
-                @foreach ($errors->all() as $error)
-                    <p>{{ $error }}</p>
-                @endforeach
-            </div>
-        @endif
 
         <!-- Pseudo -->
         <div>
@@ -117,7 +96,7 @@
                 name="password_confirmation" minlength="8" required>
         </div>
 
-        <button type="submit">Créer mon compte</button>
+        <button type="submit" class="btn btn-primary">Créer mon compte</button>
 
         <p>
             Déjà inscrit ?
@@ -125,8 +104,4 @@
         </p>
 
     </form>
-
-</main>
-
-</body>
-</html>
+@endsection

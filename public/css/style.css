@@ -3,21 +3,7 @@
    1. VARIABLES ET BASE
 ======================================== */
 
-:root {
-    --bg: #0f1117;
-    --surface: #191d29;
-    --surface-hover: #222738;
-    --text: #eef0f7;
-    --muted: #9ba3b7;
-    --purple: #7867f0;
-    --purple-hover: #6352df;
-    --turquoise: #00cec9;
-    --border: #30364a;
-    --success: #22c55e;
-    --danger: #ef4444;
-    --radius: 14px;
-    --shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-}
+/* Les tokens vivent désormais dans tokens.css, chargé avant cette feuille. */
 
 * {
     box-sizing: border-box;
@@ -82,9 +68,9 @@ a:focus-visible {
 
     background: linear-gradient(
         125deg,
-        #5140c9,
+        var(--primary-deep),
         #7867f0 55%,
-        #00bdb8
+        var(--accent-deep)
     );
 }
 
@@ -237,7 +223,7 @@ a:focus-visible {
 }
 
 .team-card:hover {
-    border-color: #4a526b;
+    border-color: var(--border-strong);
     box-shadow: var(--shadow);
 }
 
@@ -314,9 +300,9 @@ a:focus-visible {
 
     background: linear-gradient(
         125deg,
-        #5140c9,
+        var(--primary-deep),
         #7867f0 55%,
-        #00bdb8
+        var(--accent-deep)
     );
 
     color: white;
@@ -401,7 +387,7 @@ a:focus-visible {
 
 .registration-summary h2 {
     margin-bottom: 15px;
-    color: #86efac;
+    color: var(--success-light);
     font-size: 1.4rem;
 }
 
@@ -461,7 +447,7 @@ a:focus-visible {
     border-radius: 30px;
 
     background: rgba(34, 197, 94, 0.15);
-    color: #86efac;
+    color: var(--success-light);
 
     font-size: 0.9rem;
     font-weight: 700;
@@ -499,7 +485,7 @@ a:focus-visible {
     border: 1px solid rgba(34, 197, 94, 0.35);
 
     background: rgba(34, 197, 94, 0.12);
-    color: #86efac;
+    color: var(--success-light);
 }
 
 .status-pending {
@@ -517,7 +503,7 @@ a:focus-visible {
     border-radius: 9px;
 
     background: rgba(34, 197, 94, 0.1);
-    color: #86efac;
+    color: var(--success-light);
 
     font-weight: 600;
 }
@@ -535,7 +521,7 @@ a:focus-visible {
     border-radius: 9px;
 
     background: rgba(34, 197, 94, 0.12);
-    color: #86efac;
+    color: var(--success-light);
 }
 
 .error {
@@ -546,7 +532,7 @@ a:focus-visible {
     border-radius: 9px;
 
     background: rgba(239, 68, 68, 0.12);
-    color: #fca5a5;
+    color: var(--danger-light);
 }
 
 
@@ -581,11 +567,11 @@ label {
 }
 
 .form-control::placeholder {
-    color: #7e8599;
+    color: var(--muted-dim);
 }
 
 .form-control:hover {
-    border-color: #4a526b;
+    border-color: var(--border-strong);
 }
 
 .form-control:focus {
@@ -628,7 +614,7 @@ textarea.form-control {
     border-radius: 9px;
 
     background: rgba(120, 103, 240, 0.12);
-    color: #c9c1ff;
+    color: var(--primary-light);
 }
 
 
@@ -736,7 +722,7 @@ button:disabled {
     background: linear-gradient(
         145deg,
         #ffffff,
-        #e8e5ff
+        var(--primary-light)
     );
 
     color: var(--purple);
@@ -1145,4 +1131,212 @@ button:disabled {
         animation-duration: 0.01ms !important;
     }
 
+}
+
+
+/* ========================================
+   18. SYSTÈME COMMUN : NAV, ALERTES, BOUTONS
+   Composants partagés par toutes les pages via layouts/app.blade.php.
+======================================== */
+
+.skip-link {
+    position: absolute;
+    left: -9999px;
+}
+
+.skip-link:focus {
+    left: var(--space-4);
+    top: var(--space-4);
+    z-index: 10;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--primary);
+    color: var(--primary-text);
+}
+
+/* --- Navigation --- */
+
+.nav {
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.nav-inner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    max-width: var(--content-width);
+    margin: 0 auto;
+    padding: var(--space-3) var(--space-5);
+}
+
+.nav-brand {
+    color: var(--text);
+    font-weight: var(--weight-bold);
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nav-links a {
+    display: block;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    text-decoration: none;
+    transition: background var(--transition), color var(--transition);
+}
+
+.nav-links a:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+
+.nav-links a.is-active {
+    background: var(--info-soft);
+    color: var(--text);
+    font-weight: var(--weight-bold);
+}
+
+.nav-account {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-left: auto;
+}
+
+.nav-profile {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-pill);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.nav-profile:hover {
+    background: var(--surface-hover);
+}
+
+.nav-profile svg {
+    width: 20px;
+    height: 20px;
+}
+
+.nav-logout {
+    margin: 0;
+}
+
+/* --- Alertes unifiées --- */
+
+.alert {
+    margin-bottom: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-left-width: 4px;
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.alert-success {
+    border-left-color: var(--success);
+    background: var(--success-soft);
+}
+
+.alert-error {
+    border-left-color: var(--danger);
+    background: var(--danger-soft);
+}
+
+.alert-list {
+    margin: var(--space-1) 0 0;
+    padding-left: var(--space-4);
+}
+
+.alert a {
+    color: inherit;
+}
+
+/* --- Boutons --- */
+
+.btn {
+    display: inline-block;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-weight: var(--weight-bold);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition);
+}
+
+.btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-text);
+}
+
+.btn-primary:hover {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+}
+
+.btn-danger {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: var(--primary-text);
+}
+
+.btn-danger:hover {
+    background: var(--danger-hover);
+    border-color: var(--danger-hover);
+}
+
+.btn-ghost {
+    background: transparent;
+    border-color: var(--border-strong);
+    color: var(--muted);
+}
+
+.btn-ghost:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+
+/* --- Focus visible homogène sur tout le site --- */
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+}
+
+@media (max-width: 700px) {
+    .nav-inner {
+        padding: var(--space-3) var(--space-4);
+    }
+
+    .nav-account {
+        margin-left: 0;
+    }
+
+    .nav-links {
+        order: 3;
+        width: 100%;
+    }
 }

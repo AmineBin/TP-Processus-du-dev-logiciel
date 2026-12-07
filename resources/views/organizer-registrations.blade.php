@@ -1,28 +1,11 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Demandes de participation</title>
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-</head>
-<body>
-<header class="header">
-    @include('partials.profile-link')
-    <h1>Demandes de participation</h1>
-    <p>Consultez les utilisateurs souhaitant rejoindre vos tournois.</p>
-</header>
+@extends('layouts.app')
 
-<main class="admin-panel">
-    <a class="back" href="{{ route('home') }}">← Retour à l’accueil</a>
+@section('title', 'Demandes de participation')
+@section('heading', 'Demandes de participation')
+@section('subheading', 'Consultez les utilisateurs souhaitant rejoindre vos tournois.')
+@section('main-class', 'admin-panel')
 
-    @if (session('error'))
-        <p class="admin-message admin-message-error" role="alert">{{ session('error') }}</p>
-    @endif
-    @if (session('success'))
-        <p class="admin-message admin-message-success" role="status">{{ session('success') }}</p>
-    @endif
-
+@section('content')
     <section class="admin-card" aria-labelledby="registration-requests-title">
         <div class="admin-card-header">
             <h2 id="registration-requests-title">Inscriptions en attente</h2>
@@ -65,11 +48,11 @@
                             <div class="request-actions" aria-label="Actions pour {{ $demande->user->nom_utilisateur }}">
                                 <form method="POST" action="{{ route('organizer.registrations.confirm', $demande->id) }}">
                                     @csrf
-                                    <button type="submit" class="button-accept">Accepter</button>
+                                    <button type="submit" class="btn button-accept">Accepter</button>
                                 </form>
                                 <form method="POST" action="{{ route('organizer.registrations.reject', $demande->id) }}">
                                     @csrf
-                                    <button type="submit" class="button-refuse">Refuser</button>
+                                    <button type="submit" class="btn button-refuse">Refuser</button>
                                 </form>
                             </div>
                         @endif
@@ -78,10 +61,4 @@
             </ul>
         @endif
     </section>
-</main>
-
-<footer class="footer">
-    <p>© {{ date('Y') }} - Sport &amp; Tournois</p>
-</footer>
-</body>
-</html>
+@endsection

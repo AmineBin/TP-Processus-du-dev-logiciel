@@ -1,38 +1,20 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Créer un tournoi</title>
+@extends('layouts.app')
+
+@section('title', 'Créer un tournoi')
+@section('heading', 'Créer un tournoi')
+@section('subheading', 'Une discipline, des règles et un rendez-vous pour les joueurs.')
+@section('body-class', 'tournament-page')
+
+@push('styles')
     <link rel="stylesheet" href="{{ asset('css/login.css') }}">
     <link rel="stylesheet" href="{{ asset('css/tournament.css') }}">
-</head>
-<body class="tournament-page">
-<header class="header">
-    <h1>Créer un tournoi</h1>
-    <p>Une discipline, des règles et un rendez-vous pour les joueurs.</p>
-</header>
+@endpush
 
-<main class="container">
+@section('content')
     <a class="back" href="{{ route('home') }}">Retour aux catégories</a>
 
-    @if (session('error'))
-        <p class="tournament-message" role="alert">{{ session('error') }}</p>
-    @endif
-
-    @if ($errors->any())
-        <div class="tournament-message" role="alert">
-            <strong>Quelques informations sont à corriger.</strong>
-            <ul>
-                @foreach ($errors->getMessages() as $field => $messages)
-                    <li><a href="#{{ $field }}">{{ $messages[0] }}</a></li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     @if ($categories->isEmpty() || $statuts->isEmpty())
-        <p class="tournament-message" role="alert">Les disciplines ou les statuts ne sont pas encore disponibles. Contacte l’administrateur.</p>
+        <p class="alert alert-error" role="alert">Les disciplines ou les statuts ne sont pas encore disponibles. Contacte l’administrateur.</p>
     @endif
 
     <form method="POST" action="{{ route('tournaments.store') }}" class="card form-card tournament-form">
@@ -94,8 +76,6 @@
             <input type="number" id="nombre_max_participants" name="nombre_max_participants" value="{{ old('nombre_max_participants') }}" min="1" max="2147483647" step="1" placeholder="Ex. 16" required aria-invalid="{{ $errors->has('nombre_max_participants') ? 'true' : 'false' }}">
         </div>
 
-        <button type="submit" @disabled($categories->isEmpty() || $statuts->isEmpty())>Créer le tournoi</button>
+        <button type="submit" class="btn btn-primary" @disabled($categories->isEmpty() || $statuts->isEmpty())>Créer le tournoi</button>
     </form>
-</main>
-</body>
-</html>
+@endsection

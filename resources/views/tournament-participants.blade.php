@@ -1,28 +1,11 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Participants — {{ $tournoi->nom }}</title>
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-</head>
-<body>
-<header class="header">
-    @include('partials.profile-link')
-    <h1>Participants</h1>
-    <p>{{ $tournoi->nom }}@if ($tournoi->category) · {{ $tournoi->category->nom }} @endif</p>
-</header>
+@extends('layouts.app')
 
-<main class="admin-panel">
-    <a class="back" href="{{ route('home') }}">← Retour à l’accueil</a>
+@section('title', 'Participants — '.$tournoi->nom)
+@section('heading', 'Participants')
+@section('subheading', $tournoi->nom.($tournoi->category ? ' · '.$tournoi->category->nom : ''))
+@section('main-class', 'admin-panel')
 
-    @if (session('success'))
-        <p class="admin-message admin-message-success" role="status">{{ session('success') }}</p>
-    @endif
-    @if (session('error'))
-        <p class="admin-message admin-message-error" role="alert">{{ session('error') }}</p>
-    @endif
-
+@section('content')
     <section class="admin-card" aria-labelledby="participants-title">
         <div class="admin-card-header">
             <h2 id="participants-title">Inscrits</h2>
@@ -75,11 +58,11 @@
 
                         @if ($inscription->isActive())
                             <div class="request-actions" aria-label="Actions pour {{ $inscription->user->nom_utilisateur }}">
-                                {{-- Retirer annule l’inscription : la place est rendue, la trace conservée. --}}
+                                {{-- Retirer annule l'inscription : la place est rendue, la trace conservée. --}}
                                 <form method="POST"
                                       action="{{ route('tournament.participants.remove', ['id' => $tournoi->id, 'registrationId' => $inscription->id]) }}">
                                     @csrf
-                                    <button type="submit" class="button-refuse">Retirer</button>
+                                    <button type="submit" class="btn button-refuse">Retirer</button>
                                 </form>
                             </div>
                         @endif
@@ -88,10 +71,4 @@
             </ul>
         @endif
     </section>
-</main>
-
-<footer class="footer">
-    <p>© {{ date('Y') }} - Sport &amp; Tournois</p>
-</footer>
-</body>
-</html>
+@endsection

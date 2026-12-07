@@ -332,7 +332,7 @@ class TournamentCreationTest extends TestCase
         DB::table('statut_tournoi')->delete();
         $this->actingAs($this->organizer)->get('/tournament')->assertOk()
             ->assertSee('Les disciplines ou les statuts ne sont pas encore disponibles.')
-            ->assertSee('type="submit" disabled', false);
+            ->assertSee('disabled>Créer le tournoi', false);
     }
 
     private function payload(): array

@@ -1,29 +1,16 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $name }} - Tournois</title>
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+@extends('layouts.app')
+
+@section('title', $name.' - Tournois')
+@section('heading', $category ? 'Tournois de '.$name : $name)
+@section('subheading', 'Découvre les tournois disponibles et inscris-toi !')
+
+@push('styles')
     <link rel="stylesheet" href="{{ asset('css/registrations.css') }}">
     <link rel="stylesheet" href="{{ asset('css/filters.css') }}">
-</head>
-<body>
-<header class="header">
-    @include('partials.profile-link')
-    <h1>{{ $category ? 'Tournois de '.$name : $name }}</h1>
-    <p>Découvre les tournois disponibles et inscris-toi !</p>
-</header>
+@endpush
 
-<main class="container">
+@section('content')
     <a class="back" href="{{ route('home') }}">← Retour à l'accueil</a>
-
-    @if (session('success'))
-        <p class="success" role="status">{{ session('success') }}</p>
-    @endif
-    @if (session('error'))
-        <p class="error" role="alert">{{ session('error') }}</p>
-    @endif
 
     <section class="registration-summary">
         <h2>Mes inscriptions dans cette catégorie</h2>
@@ -57,13 +44,7 @@
             @endif
         </div>
 
-        @if ($errors->any())
-            <div class="error" role="alert">
-                @foreach ($errors->all() as $error)
-                    <p>{{ $error }}</p>
-                @endforeach
-            </div>
-        @endif
+        {{-- Les erreurs de filtres sont affichées par partials/flash, en haut du contenu. --}}
 
         <div class="filters-grid">
             <div class="filter-field filter-field-wide">
@@ -184,7 +165,4 @@
             @endif
         </div>
     @endforelse
-</main>
-<footer class="footer"><p>© {{ date('Y') }} - Sport &amp; Tournois</p></footer>
-</body>
-</html>
+@endsection

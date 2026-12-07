@@ -179,10 +179,18 @@ class OrganizerRegistrationDecisionTest extends TestCase
 
     public function test_the_action_forms_carry_a_csrf_token(): void
     {
-        $this->registration($this->player, $this->tournament);
+        $registration = $this->registration($this->player, $this->tournament);
 
         $html = $this->actingAs($this->organizer)->get(self::PAGE)->assertOk()->getContent();
-        $this->assertSame(2, substr_count($html, 'name="_token"'));
+
+        // Le total inclut la déconnexion de la navigation : on vise les deux actions.
+        foreach (['confirm', 'reject'] as $action) {
+            $this->assertStringContainsString(
+                'action="'.route('organizer.registrations.'.$action, $registration->id).'"',
+                $html,
+            );
+        }
+        $this->assertSame(3, substr_count($html, 'name="_token"'));
         $this->assertStringContainsString(csrf_token(), $html);
     }
 

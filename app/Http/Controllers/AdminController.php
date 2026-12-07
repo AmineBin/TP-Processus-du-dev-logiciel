@@ -69,7 +69,7 @@ class AdminController extends Controller
         try {
             $action();
 
-            return redirect()->route('admin.panel')->with('status', $message);
+            return redirect()->route('admin.panel')->with('success', $message);
         } catch (ModelNotFoundException) {
             return $this->fail($request, ErrorHandler::ORGANIZER_REQUEST_NOT_FOUND, 404);
         } catch (OrganizerRequestException $exception) {

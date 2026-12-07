@@ -127,7 +127,9 @@ class ProfileRegistrationIntegrationTest extends TestCase
         $response = $this->get($this->registrationUrl())->assertOk()->assertSee($label);
 
         if ($active) {
-            $response->assertDontSee('type="submit"', false);
+            // Aucun formulaire de (ré)inscription : viser l'action, car la navigation
+            // commune contient désormais le bouton de déconnexion.
+            $response->assertDontSee('action="'.route('tournament.registration.store', ['id' => $this->tournament->id]).'"', false);
         } else {
             $response->assertSee('Renouveler mon inscription');
             $this->get('/sport/fps')->assertSee('Se réinscrire au tournoi');

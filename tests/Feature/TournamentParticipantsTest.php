@@ -222,10 +222,15 @@ class TournamentParticipantsTest extends TestCase
 
     public function test_the_remove_forms_carry_a_csrf_token(): void
     {
-        $this->registration($this->player, RegistrationStatus::CONFIRMED);
+        $registration = $this->registration($this->player, RegistrationStatus::CONFIRMED);
 
         $html = $this->actingAs($this->organizer)->get($this->url())->assertOk()->getContent();
-        $this->assertSame(1, substr_count($html, 'name="_token"'));
+
+        // Le total inclut la déconnexion de la navigation : on vise l'action d'exclusion.
+        $this->assertStringContainsString('action="'.route('tournament.participants.remove', [
+            'id' => $this->tournament->id, 'registrationId' => $registration->id,
+        ]).'"', $html);
+        $this->assertSame(2, substr_count($html, 'name="_token"'));
         $this->assertStringContainsString(csrf_token(), $html);
     }
 
