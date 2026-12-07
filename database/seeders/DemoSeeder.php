@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\OrganizerRequest;
+use App\Models\RegistrationStatus;
 use App\Models\Role;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -22,6 +24,7 @@ class DemoSeeder extends DatabaseSeeder
 
             $categories = $this->seedCategories();
             $users = $this->seedParticipants();
+            $organizerRoleId = (int) DB::table('role_utilisateur')->where('code', Role::ORGANIZER_CODE)->value('id');
             // Ce compte à mot de passe public reste dans le seed limité au développement.
             $organizerId = $this->createUserIfMissing('organisateur@example.com', [
                 'nom_utilisateur' => 'organisateur',
@@ -31,11 +34,139 @@ class DemoSeeder extends DatabaseSeeder
                 'prenom' => 'Orga',
                 'nom' => 'Tournoi',
                 'est_actif' => true,
-                'role_id' => DB::table('role_utilisateur')->where('code', Role::ORGANIZER_CODE)->value('id'),
+                'role_id' => $organizerRoleId,
             ]);
             $tournaments = $this->seedTournaments($categories, $organizerId);
             $this->seedRegistrations($users, $tournaments);
+            $this->seedInactiveAccount();
+            $this->seedOrganizerRequests($organizerRoleId);
         });
+    }
+
+    /** Compte désactivé après création : vérifie le refus AUTH_INACTIVE sur un compte existant. */
+    private function seedInactiveAccount(): void
+    {
+        $this->createUserIfMissing('demo.inactif@example.test', [
+            'nom_utilisateur' => 'demo_inactif',
+            'prenom' => 'Ancien',
+            'nom' => 'Compte',
+            'mot_de_passe_hash' => Hash::make('DemoTournois2026!'),
+            'date_naissance' => '1998-06-02',
+            'numero_telephone' => '0600000099',
+            'role_id' => (int) DB::table('role_utilisateur')->where('code', Role::USER_CODE)->value('id'),
+            'est_actif' => false,
+        ]);
+    }
+
+    /**
+     * File d’attente du panel admin : demandes en attente et historique déjà traité.
+     * Les demandes traitées ne conservent aucun hachage, comme après un traitement réel.
+     */
+    private function seedOrganizerRequests(int $organizerRoleId): void
+    {
+        $adminId = (int) DB::table('utilisateur')->where('email', 'admin@example.com')->value('id');
+        $hash = Hash::make('DemoTournois2026!');
+
+        foreach ($this->organizerRequestFixtures() as [$email, $username, $firstName, $lastName, $birth, $phone, $createdDays]) {
+            $this->organizerRequestIfMissing($email, [
+                'nom_utilisateur' => $username,
+                'prenom' => $firstName,
+                'nom' => $lastName,
+                'mot_de_passe_hash' => $hash,
+                'date_naissance' => $birth,
+                'numero_telephone' => $phone,
+                'date_creation' => now()->subDays($createdDays),
+                'role_id' => $organizerRoleId,
+                'statut' => OrganizerRequest::PENDING,
+            ]);
+        }
+
+        // Demande approuvée : le compte organisateur correspondant existe réellement.
+        $approvedUserId = $this->createUserIfMissing('orga.approuve@example.test', [
+            'nom_utilisateur' => 'demo_orga_approuve',
+            'prenom' => 'Nadia',
+            'nom' => 'Lefèvre',
+            'mot_de_passe_hash' => $hash,
+            'date_naissance' => '1988-11-04',
+            'numero_telephone' => '0600000091',
+            'role_id' => $organizerRoleId,
+            'est_actif' => true,
+        ]);
+        $this->organizerRequestIfMissing('orga.approuve@example.test', [
+            'nom_utilisateur' => 'demo_orga_approuve',
+            'prenom' => 'Nadia',
+            'nom' => 'Lefèvre',
+            'mot_de_passe_hash' => '',
+            'date_naissance' => '1988-11-04',
+            'numero_telephone' => '0600000091',
+            'date_creation' => now()->subDays(12),
+            'role_id' => $organizerRoleId,
+            'statut' => 'APPROUVEE',
+            'date_traitement' => now()->subDays(11),
+            'traite_par' => $adminId,
+            'utilisateur_cree_id' => $approvedUserId,
+        ]);
+
+        // Demande refusée : aucun compte créé, le motif reste visible dans l’historique.
+        $this->organizerRequestIfMissing('orga.refuse@example.test', [
+            'nom_utilisateur' => 'demo_orga_refuse',
+            'prenom' => 'Marc',
+            'nom' => 'Garnier',
+            'mot_de_passe_hash' => '',
+            'date_naissance' => '1996-02-17',
+            'numero_telephone' => '0600000092',
+            'date_creation' => now()->subDays(9),
+            'role_id' => $organizerRoleId,
+            'statut' => 'REFUSEE',
+            'date_traitement' => now()->subDays(8),
+            'traite_par' => $adminId,
+            'motif_refus' => 'Dossier incomplet : aucune expérience d’organisation fournie et identité non vérifiable.',
+        ]);
+    }
+
+    /**
+     * Chaque ligne décrit une demande en attente : email, pseudo, prénom, nom,
+     * date de naissance, téléphone et ancienneté en jours pour ordonner la file.
+     * Les deux dernières servent aux refus métier du panel :
+     * date de naissance et téléphone absents (demande incomplète), puis email déjà
+     * utilisé par `demo.joueur01@example.test` (conflit de compte à l’approbation).
+     *
+     * @return list<array{string, string, string, ?string, ?string, ?string, int}>
+     */
+    private function organizerRequestFixtures(): array
+    {
+        return [
+            ['orga.candidat01@example.test', 'demo_candidat01', 'Yasmine', 'Bouhadi', '1994-04-12', '0600000081', 1],
+            ['orga.candidat02@example.test', 'demo_candidat02', 'Thomas', 'Girard', '1991-09-30', '0600000082', 3],
+            ['orga.candidat03@example.test', 'demo_candidat03', 'Elena', 'Rossi', '1999-01-22', '0600000083', 5],
+            ['orga.incomplet@example.test', 'demo_incomplet', 'Paul', null, null, null, 6],
+            ['demo.joueur01@example.test', 'demo_conflit', 'Camille', 'Dupont', '2000-01-15', '0600000084', 7],
+        ];
+    }
+
+    /**
+     * Ajoute une demande seulement si son adresse est absente, sans retraiter l’historique.
+     *
+     * @param  array<string, mixed>  $attributes  Données de la demande, statut inclus.
+     */
+    private function organizerRequestIfMissing(string $email, array $attributes): void
+    {
+        $exists = DB::table('demande_inscription')->where('email', $email)
+            ->where('statut', $attributes['statut'])->exists();
+
+        if ($exists) {
+            return;
+        }
+
+        $username = $attributes['nom_utilisateur'];
+        $suffix = 1;
+
+        while (DB::table('demande_inscription')->where('nom_utilisateur', $username)
+            ->where('statut', OrganizerRequest::PENDING)->exists()) {
+            $username = $attributes['nom_utilisateur'].'_demo_'.$suffix++;
+        }
+
+        DB::table('demande_inscription')->insert([...$attributes, 'email' => $email, 'nom_utilisateur' => $username]);
     }
 
     /** @return array<string, int> IDs des disciplines, après création des racines. */
@@ -248,7 +379,7 @@ class DemoSeeder extends DatabaseSeeder
      */
     private function seedRegistrations(array $users, array $tournaments): void
     {
-        $confirmedId = DB::table('statut_inscription')->where('code', 'CONFIRMEE')->value('id');
+        $statuses = DB::table('statut_inscription')->pluck('id', 'code');
         $scenarios = [
             'full' => range(1, 8),
             'valorant' => [1, 2, 3],
@@ -264,9 +395,25 @@ class DemoSeeder extends DatabaseSeeder
                     'utilisateur_id' => $users[$participant],
                     'tournoi_id' => $tournaments[$key],
                     'date_inscription' => now()->subDay(),
-                    'statut_id' => $confirmedId,
+                    'statut_id' => $statuses[RegistrationStatus::CONFIRMED],
                 ]);
             }
+        }
+
+        // Le compte de visite porte les trois badges du profil, dont une participation passée.
+        $badges = [
+            ['chess_masters', RegistrationStatus::PENDING, 2],
+            ['basket', RegistrationStatus::CANCELLED, 4],
+            ['poker_finished', RegistrationStatus::CONFIRMED, 20],
+        ];
+
+        foreach ($badges as [$key, $code, $days]) {
+            DB::table('inscription')->insertOrIgnore([
+                'utilisateur_id' => $users[0],
+                'tournoi_id' => $tournaments[$key],
+                'date_inscription' => now()->subDays($days),
+                'statut_id' => $statuses[$code],
+            ]);
         }
     }
 }

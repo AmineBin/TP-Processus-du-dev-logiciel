@@ -14,24 +14,33 @@ Ne pas changer artificiellement l’environnement d’une base de production pou
 contourner cette protection. Ces comptes ont des mots de passe publics et sont
 réservés au développement.
 
-Le seeder complète les **sept tables métier**. Il ne remplit pas les tables
+Le seeder complète les **huit tables métier**, file d’attente organisateur
+`demande_inscription` incluse. Il ne remplit pas les tables
 techniques Laravel de sessions, cache, jobs ou réinitialisation de mot de passe,
 ni l’ancienne table `users` : l’application utilise `utilisateur`.
 
-## Compte pour parcourir les écrans
+## Comptes pour parcourir les écrans
 
-Sur <http://localhost:8000/login> :
+Sur <http://localhost:8000/login>, un compte par rôle :
 
-- **Adresse :** `demo.visiteur@example.test`
-- **Mot de passe :** `DemoTournois2026!`
+| Rôle | Adresse | Mot de passe | Écrans couverts |
+| --- | --- | --- | --- |
+| Utilisateur | `demo.visiteur@example.test` | `DemoTournois2026!` | `/home`, `/sport/{discipline}`, inscription et `/profil` |
+| Organisateur | `organisateur@example.com` | `password` | `/tournament` et les tournois dont il est l’organisateur |
+| Administrateur | `admin@example.com` | `password` | `/admin-panel` et l’API `admin/organizer-requests` |
 
-Pour créer des tournois, utiliser **`organisateur@example.com` / `password`**, puis
-le lien « Créer un tournoi » sur l’accueil. Ce compte est créé uniquement par le
-seed de démonstration ; un compte déjà présent n’est pas réinitialisé.
-Voir [le contrat de création](tournament-creation.md).
+Pour créer des tournois, le lien « Créer un tournoi » apparaît sur l’accueil du
+compte organisateur. Voir [le contrat de création](tournament-creation.md). Le lien
+« Valider les organisateurs » n’apparaît que pour l’administrateur ; un compte
+simplement connecté est renvoyé vers l’accueil avec une erreur.
 
 Huit autres participants sont disponibles : `demo.joueur01@example.test` à
-`demo.joueur08@example.test`, avec le même mot de passe initial.
+`demo.joueur08@example.test`, avec le même mot de passe initial. Un second compte
+organisateur, `orga.approuve@example.test`, provient d’une demande approuvée et ne
+possède aucun tournoi : il sert à voir l’état initial du rôle.
+
+`demo.inactif@example.test` est créé avec `est_actif` à faux : la connexion et toute
+requête de session renvoient le refus `AUTH_INACTIVE`.
 
 Le jeu minimal conserve également `test@example.com` et `admin@example.com`, avec
 `password` comme mot de passe **uniquement lors de leur création**. Aucun mot de
@@ -48,9 +57,10 @@ et ses identifiants actuels restent valables.
 | Statuts de tournoi | 3 |
 | Catégories racines | 3 |
 | Disciplines | 10 |
-| Utilisateurs | 12 : 2 comptes du jeu minimal et 10 comptes supplémentaires, dont l’organisateur |
+| Utilisateurs | 14 : 2 comptes du jeu minimal et 12 comptes supplémentaires, dont 2 organisateurs et 1 compte désactivé |
 | Tournois | 15 |
-| Inscriptions | 20 |
+| Inscriptions | 23 : 21 confirmées, 1 en attente et 1 annulée |
+| Demandes organisateur | 7 : 5 en attente, 1 approuvée et 1 refusée |
 
 Les totaux réels peuvent être supérieurs si la base contenait déjà des données.
 
@@ -96,7 +106,10 @@ les informations du compte et ses participations, avec un bouton de déconnexion
 Les badges de participation distinguent attente, confirmation et annulation ; une
 participation annulée ne réserve pas de place et peut être réactivée si le tournoi
 reste ouvert. Les nouveaux POST d’inscription créent un état « En attente », pas une
-confirmation immédiate. Le seed conserve ses 20 participations confirmées initiales.
+confirmation immédiate. Le seed conserve ses 23 participations initiales, dont les
+trois du compte de visite qui montrent chacun des badges : « Masters échecs » en
+attente, « Open basket 3 contre 3 » annulée et donc réactivable, et « Finale poker
+terminée » confirmée sur un tournoi passé.
 Voir [les règles de profil et d’inscription](profile-and-registrations.md).
 Le cycle du statut du tournoi lui-même reste distinct de ces badges.
 

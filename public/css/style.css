@@ -845,8 +845,14 @@ button:disabled {
 
 .request-actions {
     display: flex;
+    align-items: flex-start;
     flex-shrink: 0;
     gap: 10px;
+}
+
+/* Chaque action est un formulaire POST : il ne doit pas casser la rangée. */
+.request-actions form {
+    margin: 0;
 }
 
 .request-actions button {
@@ -865,6 +871,111 @@ button:disabled {
 .button-refuse {
     background: var(--danger);
     border-color: var(--danger);
+}
+
+.user-meta {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+.admin-message {
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.admin-message ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.admin-message-success {
+    border-color: var(--success);
+}
+
+.admin-message-error {
+    border-color: var(--danger);
+}
+
+.admin-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.admin-filter {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+
+.admin-filter:hover {
+    background: var(--surface-hover);
+}
+
+.admin-filter.is-active {
+    border-color: var(--purple);
+    background: var(--purple);
+    color: white;
+    font-weight: 700;
+}
+
+.admin-empty {
+    padding: 24px;
+    color: var(--muted);
+    text-align: center;
+}
+
+/* Le refus n’est pas un bouton seul : il ouvre la saisie du motif obligatoire. */
+.reject-details > summary {
+    padding: 9px 14px;
+    border-radius: 9px;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+}
+
+.reject-details > summary::-webkit-details-marker {
+    display: none;
+}
+
+.reject-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+    min-width: 240px;
+}
+
+.reject-form textarea {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    resize: vertical;
+}
+
+.reject-form button {
+    padding: 9px 14px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: white;
+    font-weight: 700;
+}
+
+.admin-pagination {
+    margin-top: 18px;
 }
 
 

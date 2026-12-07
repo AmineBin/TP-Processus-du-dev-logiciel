@@ -30,10 +30,15 @@ class DemoSeederTest extends TestCase
         $this->assertDatabaseCount('statut_inscription', 3);
         $this->assertDatabaseCount('statut_tournoi', 3);
         $this->assertDatabaseCount('categorie', 13);
-        $this->assertDatabaseCount('utilisateur', 12);
+        $this->assertDatabaseCount('utilisateur', 14);
         $this->assertDatabaseCount('tournoi', 15);
-        $this->assertDatabaseCount('inscription', 20);
+        $this->assertDatabaseCount('inscription', 23);
+        $this->assertDatabaseCount('demande_inscription', 7);
         $this->assertSame(3, DB::table('categorie')->whereNull('categorie_parent_id')->count());
+        $this->assertSame(5, DB::table('demande_inscription')->where('statut', 'EN_ATTENTE')->count());
+        $this->assertSame(1, DB::table('demande_inscription')->where('statut', 'APPROUVEE')->count());
+        $this->assertSame(1, DB::table('demande_inscription')->where('statut', 'REFUSEE')->count());
+        $this->assertDatabaseHas('utilisateur', ['email' => 'demo.inactif@example.test', 'est_actif' => false]);
         $this->assertTrue(Hash::check(
             'DemoTournois2026!',
             User::where('email', 'demo.visiteur@example.test')->firstOrFail()->mot_de_passe_hash,
@@ -47,7 +52,7 @@ class DemoSeederTest extends TestCase
     public function test_reseeding_preserves_accounts_ids_and_personal_tournaments(): void
     {
         $this->seed(DemoSeeder::class);
-        $tables = ['role_utilisateur', 'statut_inscription', 'statut_tournoi', 'categorie', 'utilisateur', 'tournoi', 'inscription'];
+        $tables = ['role_utilisateur', 'statut_inscription', 'statut_tournoi', 'categorie', 'utilisateur', 'tournoi', 'inscription', 'demande_inscription'];
         $ids = [];
 
         foreach ($tables as $table) {
@@ -110,7 +115,8 @@ class DemoSeederTest extends TestCase
         $this->seed(DemoSeeder::class);
 
         $this->assertDatabaseHas('utilisateur', ['email' => 'demo.visiteur@example.test', 'role_id' => 42]);
-        $this->assertSame(20, DB::table('inscription')->where('statut_id', 52)->count());
+        $this->assertSame(21, DB::table('inscription')->where('statut_id', 52)->count());
+        $this->assertSame(1, DB::table('inscription')->where('statut_id', 51)->count());
         $this->assertSame(12, DB::table('tournoi')->where('statut_id', 71)->count());
         $this->assertSame(1, DB::table('tournoi')->where('statut_id', 72)->count());
         $this->assertSame(2, DB::table('tournoi')->where('statut_id', 73)->count());
@@ -159,10 +165,38 @@ class DemoSeederTest extends TestCase
             $this->post($url)->assertRedirect($url)->assertSessionHas('error', $message);
         }
 
-        $this->assertDatabaseCount('inscription', 20);
+        $this->assertDatabaseCount('inscription', 23);
         $openId = DB::table('tournoi')->where('nom', 'Tournoi FPS de démonstration')->value('id');
         $this->post('/tournoi/'.$openId.'/inscription')->assertRedirect()->assertSessionHas('success');
-        $this->assertDatabaseCount('inscription', 21);
+        $this->assertDatabaseCount('inscription', 24);
+    }
+
+    public function test_demo_queue_is_visible_in_the_admin_panel_only_for_admins(): void
+    {
+        $this->seed(DemoSeeder::class);
+
+        $this->actingAs(User::where('email', 'demo.visiteur@example.test')->firstOrFail());
+        // Un compte non administrateur est renvoyé vers l’accueil avec un message d’erreur.
+        $this->get('/admin-panel')->assertRedirect()->assertSessionHas('error');
+
+        $this->actingAs(User::where('email', 'admin@example.com')->firstOrFail());
+        $this->get('/admin-panel')->assertOk()
+            ->assertSee('orga.candidat01@example.test')
+            ->assertSee('orga.incomplet@example.test');
+        $this->get('/admin-panel?status=REFUSEE')->assertOk()->assertSee('Dossier incomplet', false);
+        $this->get('/admin-panel?status=APPROUVEE')->assertOk()->assertSee('orga.approuve@example.test');
+    }
+
+    public function test_demo_profile_shows_the_three_registration_badges(): void
+    {
+        $this->seed(DemoSeeder::class);
+        $this->actingAs(User::where('email', 'demo.visiteur@example.test')->firstOrFail());
+
+        $this->get('/profil')->assertOk()
+            ->assertSee('Démo — Open blitz échecs')
+            ->assertSee('Démo — Masters échecs')
+            ->assertSee('Démo — Open basket 3 contre 3')
+            ->assertSee('Démo — Finale poker terminée');
     }
 
     public function test_demo_seeder_refuses_production_before_writing_data(): void

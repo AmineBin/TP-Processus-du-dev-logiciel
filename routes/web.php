@@ -51,6 +51,10 @@ Route::middleware('active')->group(function (): void {
         // Le panel est une page admin : 'auth' seul laisserait entrer n’importe quel compte connecté.
         Route::middleware('admin')->group(function (): void {
             Route::get('/admin-panel', [AdminController::class, 'index'])->name('admin.panel');
+            Route::post('/admin-panel/demandes/{id}/approuver', [AdminController::class, 'approve'])
+                ->whereNumber('id')->name('admin.panel.approve');
+            Route::post('/admin-panel/demandes/{id}/refuser', [AdminController::class, 'reject'])
+                ->whereNumber('id')->name('admin.panel.reject');
         });
     });
 });

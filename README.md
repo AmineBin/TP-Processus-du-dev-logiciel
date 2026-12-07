@@ -97,16 +97,29 @@ comptes déjà présents conservent leurs mots de passe et leurs rôles.
 
 ## Données de démonstration
 
-Pour découvrir le frontend avec 15 tournois, 13 catégories et 20 inscriptions :
+Pour découvrir le frontend avec 15 tournois, 13 catégories, 23 inscriptions et
+7 demandes organisateur :
 
 ```bash
 php artisan db:seed --class=DemoSeeder
 ```
 
-Se connecter avec **`demo.visiteur@example.test` / `DemoTournois2026!`**.
-Le seed ne supprime pas les données et ne réinitialise pas les comptes existants.
-Il actualise les dates des tournois de démonstration et ne fonctionne qu’en
-`local` ou `testing`. Voir [les scénarios et précautions](docs/demo-data.md).
+### Comptes de test, un par rôle
+
+| Rôle | Adresse | Mot de passe | À tester |
+| --- | --- | --- | --- |
+| Utilisateur | `demo.visiteur@example.test` | `DemoTournois2026!` | Accueil, disciplines, inscriptions et profil avec les trois badges |
+| Organisateur | `organisateur@example.com` | `password` | « Créer un tournoi » et les 15 tournois de démonstration |
+| Administrateur | `admin@example.com` | `password` | `/admin-panel` : file d’attente, approbation et refus motivé |
+
+Ces mots de passe ne s’appliquent **qu’à la création du compte** : un compte déjà
+présent conserve ses identifiants actuels. Le seed ne supprime pas les données et
+ne réinitialise pas les comptes existants. Il actualise les dates des tournois de
+démonstration et ne fonctionne qu’en `local` ou `testing`.
+
+Comptes complémentaires : `demo.joueur01@example.test` à `demo.joueur08@example.test`
+pour remplir les tournois, et `demo.inactif@example.test` pour le refus d’un compte
+désactivé. Voir [les scénarios et précautions](docs/demo-data.md).
 
 ## Documentation technique
 
