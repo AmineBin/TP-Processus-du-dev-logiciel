@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\OrganizerRequestController as AdminOrganizerRequestController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrganizerRequestController;
 use App\Http\Controllers\ProfilController;
@@ -46,5 +47,10 @@ Route::middleware('active')->group(function (): void {
         Route::post('/tournoi/{id}/inscription', [TournamentController::class, 'register'])
             ->whereNumber('id')->name('tournament.registration.store');
         Route::get('/profil', [ProfilController::class, 'index'])->name('profil');
+
+        // Le panel est une page admin : 'auth' seul laisserait entrer n’importe quel compte connecté.
+        Route::middleware('admin')->group(function (): void {
+            Route::get('/admin-panel', [AdminController::class, 'index'])->name('admin.panel');
+        });
     });
 });
