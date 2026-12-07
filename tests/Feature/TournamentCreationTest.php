@@ -83,9 +83,42 @@ class TournamentCreationTest extends TestCase
     public function test_the_organizer_link_is_visible_only_to_organizers(): void
     {
         $this->actingAs($this->organizer)->get('/home')->assertOk()
-            ->assertSee(route('tournaments.create'), false)->assertSee('Créer un tournoi');
+            ->assertSee(route('tournaments.create'), false)->assertSee('Créer un tournoi')
+            ->assertSee(route('organizer.registrations'), false)->assertSee('Valider les inscriptions');
         $this->actingAs(User::where('email', 'test@example.com')->firstOrFail())->get('/home')
-            ->assertOk()->assertDontSee('Créer un tournoi');
+            ->assertOk()->assertDontSee('Créer un tournoi')->assertDontSee('Valider les inscriptions');
+    }
+
+    public function test_organizer_registration_page_shows_only_pending_signups_for_their_tournaments(): void
+    {
+        $this->actingAs($this->organizer)->post('/tournament', $this->payload())->assertRedirect();
+        $organizerTournament = Tournament::where('nom', 'Coupe du campus')->firstOrFail();
+        $otherTournament = Tournament::where('nom', 'Tournoi FPS de démonstration')->firstOrFail();
+        $player = User::where('email', 'test@example.com')->firstOrFail();
+        $admin = User::where('email', 'admin@example.com')->firstOrFail();
+        $pendingStatusId = DB::table('statut_inscription')->where('code', 'EN_ATTENTE')->value('id');
+
+        DB::table('inscription')->insert([
+            [
+                'utilisateur_id' => $player->id,
+                'tournoi_id' => $organizerTournament->id,
+                'statut_id' => $pendingStatusId,
+                'date_inscription' => now(),
+            ],
+            [
+                'utilisateur_id' => $admin->id,
+                'tournoi_id' => $otherTournament->id,
+                'statut_id' => $pendingStatusId,
+                'date_inscription' => now(),
+            ],
+        ]);
+
+        $this->actingAs($this->organizer)->get(route('organizer.registrations'))
+            ->assertOk()->assertSee($player->email)->assertSee($organizerTournament->nom)
+            ->assertDontSee($otherTournament->nom)->assertDontSee($admin->email);
+
+        $this->actingAs($player)->get(route('organizer.registrations'))
+            ->assertRedirect('/home')->assertSessionHas('error_code', ErrorHandler::TOURNAMENT_FORBIDDEN);
     }
 
     public function test_form_lists_only_leaf_disciplines_and_uses_named_routes(): void

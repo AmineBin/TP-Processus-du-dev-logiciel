@@ -49,6 +49,12 @@ class User extends Authenticatable
         return $this->role?->code === Role::ORGANIZER_CODE;
     }
 
+    /** Vérifie le code métier du rôle administrateur, sans supposer un ID fixe. */
+    public function isAdmin(): bool
+    {
+        return $this->role?->code === Role::ADMIN_CODE;
+    }
+
     /** @return BelongsTo<Role, $this> Rôle attribué exclusivement côté serveur. */
     public function role(): BelongsTo
     {
