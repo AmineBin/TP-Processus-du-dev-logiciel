@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Registrations\DecideTournamentRegistration;
+use App\Exceptions\RegistrationDecisionException;
 use App\Http\Requests\StoreTournamentRequest;
 use App\Models\Category;
 use App\Models\RegistrationStatus;
@@ -10,26 +12,28 @@ use App\Models\TournamentRegistration;
 use App\Models\TournamentStatus;
 use App\Support\ErrorHandler;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /** Consultation, création et inscription aux tournois ; accès contrôlé par les middlewares. */
 class TournamentController extends Controller
 {
-        private const TRIS = [
+    /** @var array<string, string> Tris proposés par la page ; aucune colonne ne vient du client. */
+    private const TRIS = [
         'date_asc' => 'Date (les plus proches)',
         'date_desc' => 'Date (les plus lointaines)',
         'nom' => 'Nom (A → Z)',
     ];
+
     /** Charge uniquement les disciplines feuilles et les statuts de référence. */
     public function create(): View
     {
@@ -76,7 +80,7 @@ class TournamentController extends Controller
     }
 
     /** Résout les slugs de l’accueil et enrichit la liste avec les seules inscriptions du compte. */
-       public function index(Request $request, ?string $name = null): View|JsonResponse|RedirectResponse
+    public function index(Request $request, ?string $name = null): View|JsonResponse|RedirectResponse
     {
         $category = null;
         $query = Tournament::query()->with('category')
@@ -155,6 +159,13 @@ class TournamentController extends Controller
         ]);
     }
 
+    /**
+     * Applique les filtres déjà validés ; le tri vient de self::TRIS, jamais du client.
+     *
+     * @param  Builder<Tournament>  $query
+     * @param  array<string, mixed>  $filtres
+     * @return Builder<Tournament>
+     */
     private function appliquerFiltres(Builder $query, array $filtres): Builder
     {
         // « ! » échappe %, _ et ! tapés par l’utilisateur
@@ -193,5 +204,172 @@ class TournamentController extends Controller
             'nom' => $query->orderBy('tournoi.nom'),
             default => $query->orderBy('tournoi.date_debut'),
         };
+    }
+
+    /**
+     * Liste les inscrits d’un tournoi, réservée à son organisateur et aux administrateurs.
+     * Les participants ne voient jamais l’identité des autres joueurs.
+     */
+    public function participants(Request $request, int $id): View|JsonResponse|RedirectResponse
+    {
+        $tournoi = Tournament::query()->with(['category', 'organizer'])->findOrFail($id);
+        $utilisateur = $request->user();
+
+        if (! $utilisateur->isAdmin() && $tournoi->organisateur_id !== $utilisateur->id) {
+            return ErrorHandler::respond($request, ErrorHandler::TOURNAMENT_FORBIDDEN, 403, 'home');
+        }
+
+        $statut = $request->query('statut');
+        $connus = [RegistrationStatus::PENDING, RegistrationStatus::CONFIRMED, RegistrationStatus::CANCELLED];
+
+        $inscriptions = $tournoi->registrations()->with(['user', 'status'])
+            ->when(
+                in_array($statut, $connus, true),
+                fn ($query) => $query->whereHas('status', fn ($s) => $s->where('code', $statut)),
+            )
+            ->orderBy('date_inscription')->orderBy('id')->get();
+
+        // Les compteurs décrivent le tournoi entier, indépendamment du filtre affiché.
+        $parStatut = $tournoi->registrations()->with('status')->get()
+            ->countBy(fn (TournamentRegistration $inscription) => $inscription->status?->code);
+
+        return view('tournament-participants', [
+            'tournoi' => $tournoi,
+            'inscriptions' => $inscriptions,
+            'statut' => in_array($statut, $connus, true) ? $statut : null,
+            'statuts' => $connus,
+            'parStatut' => $parStatut,
+            'actifs' => $parStatut->only(RegistrationStatus::ACTIVE_CODES)->sum(),
+        ]);
+    }
+
+    /** Exclut un inscrit du tournoi : la ligne est annulée, la place se libère. */
+    public function removeParticipant(
+        Request $request,
+        int $id,
+        int $registrationId,
+        DecideTournamentRegistration $decide,
+    ): RedirectResponse {
+        // L’inscription est résolue dans le tournoi de l’URL : on ne modère jamais celle d’un autre.
+        $appartient = TournamentRegistration::query()
+            ->where('id', $registrationId)->where('tournoi_id', $id)->exists();
+
+        if (! $appartient) {
+            /** @var RedirectResponse $response */
+            $response = ErrorHandler::respond(
+                $request,
+                ErrorHandler::REGISTRATION_NOT_FOUND,
+                404,
+                'tournament.participants',
+                routeParameters: ['id' => $id],
+            );
+
+            return $response;
+        }
+
+        try {
+            $decide->remove((string) $registrationId, $request->user());
+        } catch (RegistrationDecisionException $exception) {
+            /** @var RedirectResponse $response */
+            $response = ErrorHandler::respond(
+                $request,
+                $exception->errorCode,
+                $exception->httpStatus,
+                'tournament.participants',
+                routeParameters: ['id' => $id],
+            );
+
+            return $response;
+        } catch (QueryException $exception) {
+            report($exception);
+
+            /** @var RedirectResponse $response */
+            $response = ErrorHandler::respond(
+                $request,
+                ErrorHandler::REGISTRATION_DECISION_FAILED,
+                503,
+                'tournament.participants',
+                routeParameters: ['id' => $id],
+            );
+
+            return $response;
+        }
+
+        return redirect()->route('tournament.participants', ['id' => $id])
+            ->with('success', 'Participant retiré du tournoi.');
+    }
+
+    /** Affiche la situation réelle et le formulaire seulement lorsque la participation est possible. */
+    public function showRegistration(Request $request, int $id): View
+    {
+        $tournoi = Tournament::query()->with('category')
+            ->withCount(['registrations as active_registrations_count' => fn ($registrations) => $registrations->active()])
+            ->findOrFail($id);
+        $inscription = $request->user()->registrations()->with('status')->where('tournoi_id', $id)->first();
+
+        return view('inscription', [
+            'tournoi' => $tournoi,
+            'utilisateur' => $request->user(),
+            'inscription' => $inscription,
+            'dejaInscrit' => $inscription?->isActive() ?? false,
+            'inscriptionsFermees' => $tournoi->registrationDeadlinePassed(),
+            'tournoiComplet' => $tournoi->nombre_max_participants !== null
+                && $tournoi->active_registrations_count >= $tournoi->nombre_max_participants,
+        ]);
+    }
+
+    /** Inscrit ou réactive une participation annulée, sans doublon ni ID de statut fixe. */
+    public function register(Request $request, int $id): JsonResponse|RedirectResponse
+    {
+        try {
+            $error = DB::transaction(function () use ($request, $id): ?string {
+                // Sur MySQL, le verrou du tournoi sérialise les dernières places et les doublons.
+                $tournoi = Tournament::query()->lockForUpdate()->findOrFail($id);
+                $inscription = $request->user()->registrations()->with('status')->where('tournoi_id', $id)->first();
+
+                if ($inscription?->isActive()) {
+                    return ErrorHandler::TOURNAMENT_ALREADY_REGISTERED;
+                }
+                if ($tournoi->registrationDeadlinePassed()) {
+                    return ErrorHandler::TOURNAMENT_REGISTRATION_CLOSED;
+                }
+                if ($tournoi->nombre_max_participants !== null
+                    && $tournoi->registrations()->active()->count() >= $tournoi->nombre_max_participants) {
+                    return ErrorHandler::TOURNAMENT_FULL;
+                }
+
+                $pending = RegistrationStatus::where('code', RegistrationStatus::PENDING)->first();
+                if (! $pending || ($inscription && ! $inscription->isCancelled())) {
+                    return ErrorHandler::TOURNAMENT_REGISTRATION_UNAVAILABLE;
+                }
+
+                // Réutiliser le pivot annulé conserve son ID et respecte l’unicité utilisateur/tournoi.
+                $inscription ??= new TournamentRegistration;
+                $inscription->user()->associate($request->user());
+                $inscription->tournament()->associate($tournoi);
+                $inscription->status()->associate($pending);
+                $inscription->date_inscription = now();
+                $inscription->save();
+
+                return null;
+            });
+        } catch (QueryException $exception) {
+            report($exception);
+            $error = ErrorHandler::TOURNAMENT_REGISTRATION_FAILED;
+        }
+
+        if ($error !== null) {
+            $status = in_array($error, [ErrorHandler::TOURNAMENT_REGISTRATION_UNAVAILABLE, ErrorHandler::TOURNAMENT_REGISTRATION_FAILED], true)
+                ? 503 : 409;
+
+            return ErrorHandler::respond($request, $error, $status, 'tournament.registration', routeParameters: ['id' => $id]);
+        }
+
+        $message = 'Inscription enregistrée, en attente de confirmation.';
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message, 'redirect_url' => route('tournament.registration', ['id' => $id])]);
+        }
+
+        return redirect()->route('tournament.registration', ['id' => $id])->with('success', $message);
     }
 }

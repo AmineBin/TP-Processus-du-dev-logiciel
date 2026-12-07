@@ -125,6 +125,7 @@ final class ErrorHandler
         'PASSWORD_TOO_LONG' => 'Le mot de passe ne doit pas dépasser 72 octets avec bcrypt.',
         'FIELD_PROHIBITED' => 'Le champ :attribute ne doit pas être fourni.',
         'ORGANIZER_INVALID_STATUS' => 'Le statut doit être EN_ATTENTE, APPROUVEE ou REFUSEE.',
+        'AUTH_INVALID_ROLE_CHOICE' => 'Choisis un type de compte valide : utilisateur ou organisateur.',
         'EMAIL_TAKEN' => 'Cette adresse e-mail possède déjà un compte.',
         'USERNAME_TAKEN' => 'Ce pseudo est déjà utilisé.',
         'UNKNOWN_ERROR' => 'Une erreur est survenue. Réessaie plus tard.',

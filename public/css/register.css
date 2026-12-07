@@ -193,6 +193,15 @@
     outline-offset: 3px;
 }
 
+/* Rappel du délai de validation, visible seulement sous le choix du rôle */
+
+.register-form .role-note {
+    margin-top: 10px;
+    color: #9ba3b7;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
 /* ========================================
    4. MESSAGES D'ERREUR
 ======================================== */

@@ -27,14 +27,35 @@ class DecideTournamentRegistration
         return $this->decide($id, $organizer, RegistrationStatus::CANCELLED);
     }
 
-    /** L’appartenance du tournoi est revérifiée ici : l’URL ne fait jamais autorité. */
-    private function decide(string $id, User $organizer, string $targetCode): TournamentRegistration
+    /**
+     * Exclut un participant déjà confirmé : contrairement à reject(), accepte aussi CONFIRMEE.
+     * La ligne est annulée, jamais supprimée, pour conserver la trace de la participation.
+     */
+    public function remove(string $id, User $organizer): TournamentRegistration
     {
-        if (! $organizer->est_actif || ! $organizer->isOrganizer()) {
+        return $this->decide($id, $organizer, RegistrationStatus::CANCELLED, RegistrationStatus::ACTIVE_CODES);
+    }
+
+    /**
+     * L’appartenance du tournoi est revérifiée ici : l’URL ne fait jamais autorité.
+     *
+     * @param  list<string>|null  $allowedFrom  Statuts de départ acceptés ; EN_ATTENTE seul par défaut.
+     */
+    private function decide(
+        string $id,
+        User $organizer,
+        string $targetCode,
+        ?array $allowedFrom = null,
+    ): TournamentRegistration {
+        // Un administrateur modère n’importe quel tournoi ; un organisateur, seulement les siens.
+        $isAdmin = $organizer->isAdmin();
+        if (! $organizer->est_actif || (! $organizer->isOrganizer() && ! $isAdmin)) {
             throw new RegistrationDecisionException(ErrorHandler::TOURNAMENT_FORBIDDEN, 403);
         }
 
-        return DB::transaction(function () use ($id, $organizer, $targetCode): TournamentRegistration {
+        $allowedFrom ??= [RegistrationStatus::PENDING];
+
+        return DB::transaction(function () use ($id, $organizer, $targetCode, $isAdmin, $allowedFrom): TournamentRegistration {
             /** @var TournamentRegistration|null $registration */
             $registration = TournamentRegistration::query()->lockForUpdate()->find($id);
             if (! $registration) {
@@ -42,11 +63,11 @@ class DecideTournamentRegistration
             }
 
             $registration->loadMissing(['tournament', 'status']);
-            if ($registration->tournament?->organisateur_id !== $organizer->id) {
-                // Même code que l’absence : un organisateur n’énumère pas les tournois des autres.
+            if (! $isAdmin && $registration->tournament?->organisateur_id !== $organizer->id) {
+                // Un organisateur n’énumère ni ne modifie les tournois des autres.
                 throw new RegistrationDecisionException(ErrorHandler::REGISTRATION_NOT_OWNED, 403);
             }
-            if ($registration->status?->code !== RegistrationStatus::PENDING) {
+            if (! in_array($registration->status?->code, $allowedFrom, true)) {
                 throw new RegistrationDecisionException(ErrorHandler::REGISTRATION_ALREADY_DECIDED);
             }
 

@@ -164,6 +164,13 @@
                 @else
                     <a href="{{ route('tournament.registration', ['id' => $tournoi->id]) }}" class="btn-register">{{ $inscription?->isCancelled() ? 'Se réinscrire au tournoi' : "S'inscrire au tournoi" }}</a>
                 @endif
+
+                {{-- La liste des inscrits reste réservée à l’organisateur du tournoi et aux admins. --}}
+                @if (auth()->user()->isAdmin() || $tournoi->organisateur_id === auth()->id())
+                    <p>
+                        <a href="{{ route('tournament.participants', ['id' => $tournoi->id]) }}">Voir les participants</a>
+                    </p>
+                @endif
             </div>
         </article>
     @empty

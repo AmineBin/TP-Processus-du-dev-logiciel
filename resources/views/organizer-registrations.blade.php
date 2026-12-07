@@ -52,7 +52,8 @@
                             <div class="user-name">{{ $demande->user->prenom }} {{ $demande->user->nom }} ({{ $demande->user->nom_utilisateur }})</div>
                             <div class="user-email">{{ $demande->user->email }}</div>
                             <div class="user-meta">
-                                Tournoi : {{ $demande->tournament->nom }}
+                                Tournoi :
+                                <a href="{{ route('tournament.participants', ['id' => $demande->tournament->id]) }}">{{ $demande->tournament->nom }}</a>
                                 @if ($demande->date_inscription)
                                     · Demandée le {{ $demande->date_inscription->format('d/m/Y à H:i') }}
                                 @endif

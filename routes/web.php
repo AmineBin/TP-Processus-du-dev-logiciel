@@ -55,6 +55,13 @@ Route::middleware('active')->group(function (): void {
             ->whereNumber('id')->name('tournament.registration.store');
         Route::get('/profil', [ProfilController::class, 'index'])->name('profil');
 
+        // Liste des inscrits d’un tournoi : l’accès organisateur/admin est vérifié dans le contrôleur,
+        // car un administrateur n’a pas le rôle ORGANISATEUR exigé par le middleware.
+        Route::get('/tournoi/{id}/participants', [TournamentController::class, 'participants'])
+            ->whereNumber('id')->name('tournament.participants');
+        Route::post('/tournoi/{id}/participants/{registrationId}/retirer', [TournamentController::class, 'removeParticipant'])
+            ->whereNumber('id')->whereNumber('registrationId')->name('tournament.participants.remove');
+
         // Le panel est une page admin : 'auth' seul laisserait entrer n’importe quel compte connecté.
         Route::middleware('admin')->group(function (): void {
             Route::get('/admin-panel', [AdminController::class, 'index'])->name('admin.panel');
