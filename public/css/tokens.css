@@ -2,45 +2,62 @@
    TOKENS — source unique de vérité du système de style.
    Chargé en premier par layouts/app.blade.php, avant tout autre CSS.
    Aucune couleur ne doit être écrite en dur ailleurs : utiliser var(--...).
+
+   Thème sombre, base neutre proche du noir.
+   Deux teintes de marque seulement — violet (actions) et sarcelle (accent) —
+   afin que le rouge, l'ambre et les couleurs de rang restent lisibles.
    ============================================================ */
 
 :root {
-    /* --- Surfaces et texte --- */
-    --bg: #0f1117;
-    --surface: #191d29;
-    --surface-hover: #222738;
-    --surface-sunken: #13161f;
-    --text: #eef0f7;
-    --muted: #9ba3b7;
-    --border: #30364a;
-    --border-strong: #3d4459;
+    /* --- Surfaces : gris neutres, sans dominante bleue --- */
+    --black: #000000;
+    --bg: #09090b;
+    --surface: #121217;
+    --surface-hover: #1b1b22;
+    --surface-sunken: #040406;
+    --text: #f2f2f5;
+    --muted: #9b9ba7;
+    --muted-dim: #6e6e7a;
+    --border: #26262e;
+    --border-strong: #3a3a45;
 
-    /* --- Couleurs d'action --- */
-    --primary: #7867f0;
-    --primary-hover: #6352df;
+    /* --- Teinte d'action : violet --- */
+    --primary: #7c6cff;
+    --primary-hover: #6a56f5;
+    --primary-light: #b7adff;
+    --primary-deep: #4433c4;
     --primary-text: #ffffff;
-    --accent: #00cec9;
 
-    /* --- Nuances dérivées (texte sur fond teinté, états désactivés) --- */
-    --primary-light: #a99eff;
-    --primary-deep: #5140c9;
-    --accent-deep: #00bdb8;
-    --muted-dim: #7e8599;
+    /* --- Teinte d'accent : sarcelle, réservée au focus et aux mises en avant --- */
+    --accent: #3ad6c8;
+    --accent-deep: #17a79b;
+
+    /* --- Couleurs d'état --- */
+    --success: #3ecf8e;
+    --success-light: #8ee9bd;
+    --success-soft: rgba(62, 207, 142, 0.14);
+    --danger: #f0556a;
+    --danger-hover: #d93e53;
+    --danger-light: #ffa8b4;
+    --danger-soft: rgba(240, 85, 106, 0.14);
+    --warning: #f0a132;
+    --warning-soft: rgba(240, 161, 50, 0.14);
+    --info-soft: rgba(124, 108, 255, 0.14);
+
+    /* ------------------------------------------------------------
+       RANGS — valeurs de référence pour générer les PNG.
+       Chaque rang est lisible sur --bg et distinct des couleurs d'état :
+       aucun ne reprend le vert de --success ni le rouge de --danger.
+       ------------------------------------------------------------ */
+    --rank-bronze: #c87d3f;
+    --rank-silver: #aab4c8;
+    --rank-gold: #e5b23c;
+    --rank-platinum: #5fd4cf;
+    --rank-diamond: #8d7cff;
+    --rank-master: #e0527a;
 
     /* Dégradé de marque : en-têtes et bannières. Une seule définition. */
     --gradient-brand: linear-gradient(125deg, var(--primary-deep), var(--primary) 55%, var(--accent-deep));
-
-    /* --- Couleurs d'état --- */
-    --success: #22c55e;
-    --success-soft: rgba(34, 197, 94, 0.12);
-    --danger: #ef4444;
-    --danger-hover: #dc2626;
-    --danger-soft: rgba(239, 68, 68, 0.12);
-    --danger-light: #fca5a5;
-    --success-light: #86efac;
-    --warning: #f59e0b;
-    --warning-soft: rgba(245, 158, 11, 0.12);
-    --info-soft: rgba(120, 103, 240, 0.12);
 
     /* --- Échelle d'espacement --- */
     --space-1: 4px;
@@ -66,8 +83,8 @@
     --weight-bold: 700;
 
     /* --- Élévation, focus, transitions --- */
-    --shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.18);
+    --shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.4);
     --focus-ring: 2px solid var(--accent);
     --focus-offset: 3px;
     --transition: 150ms ease;

@@ -3,21 +3,8 @@
    1. VARIABLES ET BASE
    ======================================== */
 
-:root {
-    --bg: var(--bg);
-    --surface: var(--surface);
-    --surface-hover: var(--surface-hover);
-    --text: var(--text);
-    --muted: var(--muted);
-    --purple: var(--primary);
-    --purple-hover: var(--primary-hover);
-    --turquoise: var(--accent);
-    --border: var(--border);
-    --success: var(--success);
-    --danger: var(--danger);
-    --radius: 14px;
-    --shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-}
+/* Les tokens viennent de tokens.css. Ne jamais les redéclarer ici :
+   une redéclaration écraserait la palette globale sur cette seule page. */
 
 * {
     box-sizing: border-box;

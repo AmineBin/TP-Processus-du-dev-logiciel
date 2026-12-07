@@ -32,7 +32,7 @@ class OrganizerRegistrationController extends Controller
         $demandes = $this->ownedRegistrations($request)
             ->whereHas('status', fn ($query) => $query->where('code', $statut))
             ->orderByDesc('date_inscription')->orderByDesc('id')
-            ->get();
+            ->paginate(10)->withQueryString();
 
         return view('organizer-registrations', [
             'demandes' => $demandes,

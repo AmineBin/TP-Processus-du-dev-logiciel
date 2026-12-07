@@ -71,4 +71,6 @@
             </ul>
         @endif
     </section>
+
+    {{ $inscriptions->links() }}
 @endsection

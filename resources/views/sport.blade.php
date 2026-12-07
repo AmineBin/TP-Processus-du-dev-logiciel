@@ -107,7 +107,8 @@
     </form>
 
     <h2>Tournois disponibles</h2>
-    <p class="filters-result">{{ $tournois->count() }} tournoi(s) trouvé(s){{ $filtresActifs > 0 ? ' avec ces filtres' : '' }}.</p>
+    {{-- total() et non count() : avec la pagination, count() ne décrirait que la page. --}}
+    <p class="filters-result">{{ $tournois->total() }} tournoi(s) trouvé(s){{ $filtresActifs > 0 ? ' avec ces filtres' : '' }}.</p>
     @forelse ($tournois as $tournoi)
         @php
             $inscription = $inscriptions->get($tournoi->id);
@@ -165,4 +166,6 @@
             @endif
         </div>
     @endforelse
+
+    {{ $tournois->links() }}
 @endsection

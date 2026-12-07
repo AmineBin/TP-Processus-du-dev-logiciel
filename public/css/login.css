@@ -1,14 +1,14 @@
+/*
+    Cette feuille déclarait sa propre palette bleue en :root, ce qui écrasait
+    --bg, --text, --accent, --border et --radius pour les pages de connexion et
+    d'inscription : elles ne ressemblaient pas au reste du site.
+    On ne garde que les noms qui lui sont propres, branchés sur les tokens.
+*/
 :root {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --card-hover: #26364a;
-    --text: #f8fafc;
-    --muted: #cbd5e1;
-    --accent: #3b82f6;
-    --accent-hover: #4f8ff7;
-    --accent-2: #14b8a6;
-    --border: #475569;
-    --radius: 4px;
+    --card: var(--surface);
+    --card-hover: var(--surface-hover);
+    --accent-hover: var(--primary-hover);
+    --accent-2: var(--accent);
 }
 
 * {
@@ -33,7 +33,8 @@ a {
 .header {
     padding: 3rem 1.5rem;
     text-align: center;
-    background: var(--accent);
+    /* Même bandeau que le reste du site, au lieu d'un aplat différent. */
+    background: var(--gradient-brand);
 }
 
 .header h1 {
@@ -60,7 +61,7 @@ a {
 .section h2 {
     margin-bottom: 1rem;
     padding-left: 0.8rem;
-    border-left: 4px solid var(--accent);
+    border-left: 4px solid var(--primary);
     font-size: 1.4rem;
 }
 
@@ -88,7 +89,7 @@ a {
 
 .card:hover {
     background: var(--card-hover);
-    border-color: var(--accent);
+    border-color: var(--primary);
     transform: translateY(-5px);
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
 }
@@ -141,8 +142,8 @@ a {
     grid-column: 1;
     width: 100%;
     padding: 0.6rem 1rem;
-    background: var(--accent);
-    border: 1px solid var(--accent);
+    background: var(--primary);
+    border: 1px solid var(--primary);
     border-radius: var(--radius);
     color: var(--text);
     cursor: pointer;
@@ -166,7 +167,7 @@ a {
     display: inline;
     width: auto;
     height: auto;
-    color: var(--accent);
+    color: var(--primary);
     font-weight: 700;
 }
 
@@ -274,7 +275,7 @@ a {
 
 .form-card .account-choice-btn:hover,
 .form-card .account-choice-btn:focus-visible {
-    border-color: var(--accent);
+    border-color: var(--primary);
     background: var(--card-hover);
 }
 

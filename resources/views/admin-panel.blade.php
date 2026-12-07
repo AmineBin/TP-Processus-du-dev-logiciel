@@ -85,9 +85,5 @@
         @endif
     </section>
 
-    @if ($demandes->hasPages())
-        <div class="admin-pagination">
-            {{ $demandes->links() }}
-        </div>
-    @endif
+    {{ $demandes->links() }}
 @endsection

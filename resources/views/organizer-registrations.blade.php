@@ -61,4 +61,6 @@
             </ul>
         @endif
     </section>
+
+    {{ $demandes->links() }}
 @endsection

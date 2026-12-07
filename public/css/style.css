@@ -1340,3 +1340,73 @@ summary:focus-visible {
         width: 100%;
     }
 }
+
+
+/* ========================================
+   19. PAGINATION
+======================================== */
+
+.pagination {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: var(--space-5) 0;
+}
+
+.pagination-count {
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.pagination-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pagination-link {
+    display: block;
+    min-width: 40px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--text-sm);
+    text-align: center;
+    text-decoration: none;
+    transition: background var(--transition), border-color var(--transition);
+}
+
+a.pagination-link:hover {
+    border-color: var(--primary);
+    background: var(--surface-hover);
+}
+
+.pagination-link.is-current {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-text);
+    font-weight: var(--weight-bold);
+}
+
+.pagination-link.is-disabled {
+    color: var(--muted-dim);
+    cursor: not-allowed;
+}
+
+.pagination-ellipsis {
+    padding: var(--space-2);
+    color: var(--muted);
+}
+
+@media (max-width: 600px) {
+    .pagination {
+        justify-content: center;
+    }
+}

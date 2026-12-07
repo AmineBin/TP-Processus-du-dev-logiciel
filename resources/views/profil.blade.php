@@ -46,6 +46,8 @@
             </div>
         @endforelse
         </div>
+
+        {{ $inscriptions->links() }}
     </section>
 
     <section class="section">
