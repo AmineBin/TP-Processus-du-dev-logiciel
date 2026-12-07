@@ -236,3 +236,58 @@ a {
         grid-template-columns: 1fr;
     }
 }
+/* ========================================
+   CHOIX DU PROFIL (utilisateur / organisateur)
+======================================== */
+
+.form-card .account-choice {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.form-card .account-choice p {
+    margin-left: 0;
+    white-space: normal;
+}
+
+.form-card .account-choice-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.form-card .account-choice-btn {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.form-card .account-choice-btn:hover,
+.form-card .account-choice-btn:focus-visible {
+    border-color: var(--accent);
+    background: var(--card-hover);
+}
+
+.form-card .account-choice-btn span {
+    font-weight: 700;
+}
+
+.form-card .account-choice-btn small {
+    color: var(--muted);
+}
+
+@media (max-width: 480px) {
+    .form-card .account-choice-buttons {
+        grid-template-columns: 1fr;
+    }
+}

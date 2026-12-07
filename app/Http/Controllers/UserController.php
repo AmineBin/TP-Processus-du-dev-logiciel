@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
+use App\Models\OrganizerRequest;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\ErrorHandler;
@@ -14,6 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 /** Orchestre l’authentification ; validation et contrôle d’accès restent séparés. */
@@ -57,15 +59,27 @@ class UserController extends Controller
     }
 
     /** Affiche le formulaire de création d’un compte. */
-    public function showRegistrationForm(): View
+    public function showRegistrationForm(Request $request): View
     {
-        return view('register');
+        $roleDemande = $request->query('role');
+        $rolesAutorises = [Role::USER_CODE, Role::ORGANIZER_CODE];
+
+        return view('register', [
+            'roleParDefaut' => in_array($roleDemande, $rolesAutorises, true) ? $roleDemande : Role::USER_CODE,
+        ]);
     }
 
-    /** Crée un compte standard sans accepter de rôle fourni par le client. */
+    /**
+     * Crée un compte standard, ou une demande en attente si le parcours organisateur est choisi.
+     * Le rôle ORGANISATEUR n’est jamais attribué ici : seul un administrateur l’accorde.
+     */
     public function register(RegisterRequest $request): JsonResponse|RedirectResponse
     {
         $data = $request->validated();
+
+        if ($request->wantsOrganizer()) {
+            return $this->registerOrganizerRequest($request, $data);
+        }
 
         try {
             // Les IDs varient selon les bases ; le code métier reste stable.
@@ -101,6 +115,52 @@ class UserController extends Controller
         }
 
         return redirect()->route('login')->with('success', 'Compte créé avec succès.');
+    }
+
+    /**
+     * Dépose une préinscription organisateur : aucun compte, aucune session, aucun privilège.
+     * Le mot de passe est haché immédiatement et l’approbation créera le compte.
+     *
+     * @param  array<string, mixed>  $data  Données déjà validées par RegisterRequest.
+     */
+    private function registerOrganizerRequest(RegisterRequest $request, array $data): JsonResponse|RedirectResponse
+    {
+        $message = 'Demande enregistrée, en attente de validation par un administrateur.';
+
+        try {
+            $role = Role::query()->where('code', Role::ORGANIZER_CODE)->first();
+            if (! $role) {
+                return ErrorHandler::respond($request, ErrorHandler::ORGANIZER_REQUEST_ROLE_UNAVAILABLE, 503, 'register');
+            }
+
+            DB::transaction(function () use ($data, $role): void {
+                $application = new OrganizerRequest([
+                    'nom_utilisateur' => $data['username'],
+                    'email' => $data['email'],
+                    'mot_de_passe_hash' => Hash::make($data['password']),
+                    'nom' => $data['last_name'] ?? null,
+                    'prenom' => $data['first_name'] ?? null,
+                    'date_naissance' => $data['birth_date'],
+                    'numero_telephone' => $data['phone'],
+                ]);
+                $application->requestedRole()->associate($role);
+                $application->statut = OrganizerRequest::PENDING;
+                $application->save();
+            });
+        } catch (UniqueConstraintViolationException $exception) {
+            // Deux dépôts simultanés sur la même identité : la contrainte SQL tranche.
+            return ErrorHandler::respond($request, ErrorHandler::ORGANIZER_REQUEST_CONFLICT, 409, 'register');
+        } catch (QueryException $exception) {
+            report($exception);
+
+            return ErrorHandler::respond($request, ErrorHandler::ORGANIZER_REQUEST_FAILED, 503, 'register');
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message], 201);
+        }
+
+        return redirect()->route('login')->with('success', $message);
     }
 
     /** Supprime l’authentification, les données de session et l’ancien jeton CSRF. */

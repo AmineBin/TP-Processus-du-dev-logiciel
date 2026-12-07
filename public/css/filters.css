@@ -1,0 +1,59 @@
+.tournament-filters {
+    margin: 0 0 2rem;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.filters-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.filters-header h2 { margin: 0; font-size: 1.25rem; }
+
+.filters-badge {
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--purple);
+    border-radius: 999px;
+    background: rgba(120, 103, 240, 0.12);
+    color: #c9c1ff;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.filters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+}
+
+.filter-field { display: flex; flex-direction: column; gap: 0.35rem; }
+.filter-field label { color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+.filter-field-wide { grid-column: 1 / -1; }
+.tournament-filters input[type="date"] { color-scheme: dark; }
+
+.filter-checkbox {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: 0.6rem;
+    cursor: pointer;
+}
+
+.filter-checkbox input { width: 18px; height: 18px; accent-color: var(--purple); }
+
+.filters-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+.filters-actions .btn-register { width: auto; margin-top: 0; border: 0; }
+.filters-result { margin: 0.25rem 0 1rem; color: var(--muted); }
+
+@media (max-width: 600px) {
+    .tournament-filters { padding: 1rem; }
+    .filters-actions > * { flex: 1 1 100%; }
+}

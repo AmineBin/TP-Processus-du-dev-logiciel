@@ -63,6 +63,16 @@ final class ErrorHandler
 
     public const TOURNAMENT_REGISTRATION_FAILED = 'TOURNAMENT_REGISTRATION_FAILED';
 
+    public const REGISTRATION_NOT_FOUND = 'REGISTRATION_NOT_FOUND';
+
+    public const REGISTRATION_NOT_OWNED = 'REGISTRATION_NOT_OWNED';
+
+    public const REGISTRATION_ALREADY_DECIDED = 'REGISTRATION_ALREADY_DECIDED';
+
+    public const REGISTRATION_DECISION_FAILED = 'REGISTRATION_DECISION_FAILED';
+
+    public const REGISTRATION_STATUS_UNAVAILABLE = 'REGISTRATION_STATUS_UNAVAILABLE';
+
     /** @var array<string, string> Codes stables ; les messages peuvent évoluer. */
     private const MESSAGES = [
         self::AUTH_REQUIRED => 'Connecte-toi pour accéder à cette page.',
@@ -92,6 +102,11 @@ final class ErrorHandler
         self::TOURNAMENT_FULL => 'Désolé, ce tournoi est complet.',
         self::TOURNAMENT_REGISTRATION_UNAVAILABLE => 'Les inscriptions sont temporairement indisponibles. Réessaie plus tard.',
         self::TOURNAMENT_REGISTRATION_FAILED => 'L’inscription n’a pas pu être enregistrée. Réessaie plus tard.',
+        self::REGISTRATION_NOT_FOUND => 'Inscription introuvable.',
+        self::REGISTRATION_NOT_OWNED => 'Cette inscription ne concerne pas l’un de tes tournois.',
+        self::REGISTRATION_ALREADY_DECIDED => 'Cette inscription a déjà été traitée.',
+        self::REGISTRATION_DECISION_FAILED => 'La décision n’a pas pu être enregistrée. Réessaie plus tard.',
+        self::REGISTRATION_STATUS_UNAVAILABLE => 'Les statuts d’inscription sont temporairement indisponibles.',
         'FIELD_REQUIRED' => 'Le champ :attribute est obligatoire.',
         'FIELD_STRING' => 'Le champ :attribute doit être une chaîne de caractères.',
         'FIELD_EMAIL' => 'L’adresse e-mail doit être valide.',
@@ -110,6 +125,7 @@ final class ErrorHandler
         'PASSWORD_TOO_LONG' => 'Le mot de passe ne doit pas dépasser 72 octets avec bcrypt.',
         'FIELD_PROHIBITED' => 'Le champ :attribute ne doit pas être fourni.',
         'ORGANIZER_INVALID_STATUS' => 'Le statut doit être EN_ATTENTE, APPROUVEE ou REFUSEE.',
+        'AUTH_INVALID_ROLE_CHOICE' => 'Choisis un type de compte valide : utilisateur ou organisateur.',
         'EMAIL_TAKEN' => 'Cette adresse e-mail possède déjà un compte.',
         'USERNAME_TAKEN' => 'Ce pseudo est déjà utilisé.',
         'UNKNOWN_ERROR' => 'Une erreur est survenue. Réessaie plus tard.',

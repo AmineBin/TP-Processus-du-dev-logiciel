@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\OrganizerRequestController as AdminOrganizerRequestController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OrganizerRegistrationController;
 use App\Http\Controllers\OrganizerRequestController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\TournamentController;
@@ -36,6 +38,12 @@ Route::middleware('active')->group(function (): void {
         Route::middleware('organizer')->group(function (): void {
             Route::get('/tournament', [TournamentController::class, 'create'])->name('tournaments.create');
             Route::post('/tournament', [TournamentController::class, 'store'])->name('tournaments.store');
+            Route::get('/organizer/registrations', [OrganizerRegistrationController::class, 'index'])
+                ->name('organizer.registrations');
+            Route::post('/organizer/registrations/{id}/confirmer', [OrganizerRegistrationController::class, 'confirm'])
+                ->whereNumber('id')->name('organizer.registrations.confirm');
+            Route::post('/organizer/registrations/{id}/refuser', [OrganizerRegistrationController::class, 'reject'])
+                ->whereNumber('id')->name('organizer.registrations.reject');
         });
 
         Route::post('/logout', [UserController::class, 'logout'])->name('logout');
@@ -46,5 +54,21 @@ Route::middleware('active')->group(function (): void {
         Route::post('/tournoi/{id}/inscription', [TournamentController::class, 'register'])
             ->whereNumber('id')->name('tournament.registration.store');
         Route::get('/profil', [ProfilController::class, 'index'])->name('profil');
+
+        // Liste des inscrits d’un tournoi : l’accès organisateur/admin est vérifié dans le contrôleur,
+        // car un administrateur n’a pas le rôle ORGANISATEUR exigé par le middleware.
+        Route::get('/tournoi/{id}/participants', [TournamentController::class, 'participants'])
+            ->whereNumber('id')->name('tournament.participants');
+        Route::post('/tournoi/{id}/participants/{registrationId}/retirer', [TournamentController::class, 'removeParticipant'])
+            ->whereNumber('id')->whereNumber('registrationId')->name('tournament.participants.remove');
+
+        // Le panel est une page admin : 'auth' seul laisserait entrer n’importe quel compte connecté.
+        Route::middleware('admin')->group(function (): void {
+            Route::get('/admin-panel', [AdminController::class, 'index'])->name('admin.panel');
+            Route::post('/admin-panel/demandes/{id}/approuver', [AdminController::class, 'approve'])
+                ->whereNumber('id')->name('admin.panel.approve');
+            Route::post('/admin-panel/demandes/{id}/refuser', [AdminController::class, 'reject'])
+                ->whereNumber('id')->name('admin.panel.reject');
+        });
     });
 });
