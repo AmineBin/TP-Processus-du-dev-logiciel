@@ -40,6 +40,10 @@ Route::middleware('active')->group(function (): void {
             Route::post('/tournament', [TournamentController::class, 'store'])->name('tournaments.store');
             Route::get('/organizer/registrations', [OrganizerRegistrationController::class, 'index'])
                 ->name('organizer.registrations');
+            Route::post('/organizer/registrations/{id}/confirmer', [OrganizerRegistrationController::class, 'confirm'])
+                ->whereNumber('id')->name('organizer.registrations.confirm');
+            Route::post('/organizer/registrations/{id}/refuser', [OrganizerRegistrationController::class, 'reject'])
+                ->whereNumber('id')->name('organizer.registrations.reject');
         });
 
         Route::post('/logout', [UserController::class, 'logout'])->name('logout');

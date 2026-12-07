@@ -17,20 +17,33 @@
     <a class="back" href="{{ route('home') }}">← Retour à l’accueil</a>
 
     @if (session('error'))
-        <p class="error" role="alert">{{ session('error') }}</p>
+        <p class="admin-message admin-message-error" role="alert">{{ session('error') }}</p>
     @endif
     @if (session('success'))
-        <p class="success" role="status">{{ session('success') }}</p>
+        <p class="admin-message admin-message-success" role="status">{{ session('success') }}</p>
     @endif
 
     <section class="admin-card" aria-labelledby="registration-requests-title">
         <div class="admin-card-header">
             <h2 id="registration-requests-title">Inscriptions en attente</h2>
             <p>Les demandes affichées concernent uniquement tes tournois.</p>
+
+            <nav class="admin-filters" aria-label="Filtrer par statut">
+                @foreach ($statuts as $code)
+                    <a class="admin-filter {{ $statut === $code ? 'is-active' : '' }}"
+                       href="{{ route('organizer.registrations', ['status' => $code]) }}"
+                       @if ($statut === $code) aria-current="page" @endif>
+                        {{ str_replace('_', ' ', $code) }}
+                        @if ($code === \App\Models\RegistrationStatus::PENDING)
+                            ({{ $enAttente }})
+                        @endif
+                    </a>
+                @endforeach
+            </nav>
         </div>
 
         @if ($demandes->isEmpty())
-            <p class="registration-empty">Aucune inscription en attente pour tes tournois.</p>
+            <p class="admin-empty">Aucune inscription à afficher pour ce statut.</p>
         @else
             <ul class="request-list">
                 @foreach ($demandes as $demande)
@@ -38,12 +51,27 @@
                         <div class="user-details">
                             <div class="user-name">{{ $demande->user->prenom }} {{ $demande->user->nom }} ({{ $demande->user->nom_utilisateur }})</div>
                             <div class="user-email">{{ $demande->user->email }}</div>
-                            <div class="user-email">Tournoi : {{ $demande->tournament->nom }}</div>
+                            <div class="user-meta">
+                                Tournoi : {{ $demande->tournament->nom }}
+                                @if ($demande->date_inscription)
+                                    · Demandée le {{ $demande->date_inscription->format('d/m/Y à H:i') }}
+                                @endif
+                                · Statut : {{ $demande->status?->code }}
+                            </div>
                         </div>
-                        <div class="request-actions" aria-label="Actions pour {{ $demande->user->nom_utilisateur }}">
-                            <button type="button" class="button-accept">Accepter</button>
-                            <button type="button" class="button-refuse">Refuser</button>
-                        </div>
+
+                        @if ($demande->status?->code === \App\Models\RegistrationStatus::PENDING)
+                            <div class="request-actions" aria-label="Actions pour {{ $demande->user->nom_utilisateur }}">
+                                <form method="POST" action="{{ route('organizer.registrations.confirm', $demande->id) }}">
+                                    @csrf
+                                    <button type="submit" class="button-accept">Accepter</button>
+                                </form>
+                                <form method="POST" action="{{ route('organizer.registrations.reject', $demande->id) }}">
+                                    @csrf
+                                    <button type="submit" class="button-refuse">Refuser</button>
+                                </form>
+                            </div>
+                        @endif
                     </li>
                 @endforeach
             </ul>

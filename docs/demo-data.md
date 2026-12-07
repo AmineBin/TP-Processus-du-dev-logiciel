@@ -113,6 +113,29 @@ terminée » confirmée sur un tournoi passé.
 Voir [les règles de profil et d’inscription](profile-and-registrations.md).
 Le cycle du statut du tournoi lui-même reste distinct de ces badges.
 
+## Scénarios du panel administrateur
+
+Se connecter avec `admin@example.com`, puis ouvrir `/admin-panel` ou suivre le lien
+« Valider les organisateurs » de l’accueil. Les filtres de statut relisent
+l’historique ; les mêmes données sont lisibles en JSON sur
+`/admin/organizer-requests?status=...`. Voir
+[le contrat des demandes organisateur](organizer-approval.md).
+
+| Demande | Statut | Scénario attendu |
+| --- | --- | --- |
+| `orga.candidat01@example.test` | En attente | Dossier complet : l’approbation crée le compte organisateur, le refus demande un motif. |
+| `orga.candidat02@example.test` | En attente | Deuxième dossier complet, déposé plus tôt : vérifie l’ordre de la file. |
+| `orga.candidat03@example.test` | En attente | Troisième dossier complet, utile pour tester deux traitements de suite. |
+| `orga.incomplet@example.test` | En attente | Sans date de naissance ni téléphone : l’approbation est refusée (`ORGANIZER_REQUEST_INCOMPLETE`), le refus motivé reste possible. |
+| `demo.joueur01@example.test` | En attente | L’adresse appartient déjà à un compte : l’approbation renvoie `ORGANIZER_REQUEST_ACCOUNT_CONFLICT`. |
+| `orga.approuve@example.test` | Approuvée | Historique d’une demande traitée, avec l’administrateur et le compte créé. |
+| `orga.refuse@example.test` | Refusée | Historique d’un refus, avec son motif affiché et aucun compte créé. |
+
+Une demande déjà traitée ne peut plus l’être une seconde fois : rejouer
+l’approbation renvoie `ORGANIZER_REQUEST_ALREADY_PROCESSED`. Les demandes traitées
+du seed ne conservent aucun hachage, comme après un traitement réel. Le dépôt
+public reste testable sans compte sur `POST /organizer-requests`.
+
 ## Réexécution et conservation des données
 
 - Aucune table n’est vidée ; aucun utilisateur ou tournoi n’est supprimé.
@@ -126,6 +149,10 @@ Le cycle du statut du tournoi lui-même reste distinct de ces badges.
   aux fixtures, car leurs données seront remplacées lors d’une réexécution.
 - Les inscriptions existantes ne sont pas modifiées ; seules les paires
   utilisateur/tournoi manquantes du jeu de démonstration sont ajoutées.
+- Les demandes organisateur sont ajoutées seulement si le couple adresse/statut
+  manque : une demande déjà approuvée ou refusée dans l’interface n’est pas recréée
+  en attente, et un pseudo déjà pris par une autre demande en attente reçoit un
+  suffixe `_demo_N`.
 - Rôles, statuts et certaines descriptions de catégories du jeu minimal peuvent
   être actualisés. Ce n’est donc pas une commande sans écriture sur les données existantes.
 - L’ensemble s’exécute dans une transaction : une erreur annule les écritures de cette exécution.
