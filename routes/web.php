@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\OrganizerRequestController as AdminOrganizerRequestController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OrganizerRegistrationController;
 use App\Http\Controllers\OrganizerRequestController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\TournamentController;
@@ -37,6 +38,8 @@ Route::middleware('active')->group(function (): void {
         Route::middleware('organizer')->group(function (): void {
             Route::get('/tournament', [TournamentController::class, 'create'])->name('tournaments.create');
             Route::post('/tournament', [TournamentController::class, 'store'])->name('tournaments.store');
+            Route::get('/organizer/registrations', [OrganizerRegistrationController::class, 'index'])
+                ->name('organizer.registrations');
         });
 
         Route::post('/logout', [UserController::class, 'logout'])->name('logout');
