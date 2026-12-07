@@ -16,10 +16,20 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 /** Consultation, création et inscription aux tournois ; accès contrôlé par les middlewares. */
 class TournamentController extends Controller
 {
+        private const TRIS = [
+        'date_asc' => 'Date (les plus proches)',
+        'date_desc' => 'Date (les plus lointaines)',
+        'nom' => 'Nom (A → Z)',
+    ];
     /** Charge uniquement les disciplines feuilles et les statuts de référence. */
     public function create(): View
     {
@@ -66,11 +76,12 @@ class TournamentController extends Controller
     }
 
     /** Résout les slugs de l’accueil et enrichit la liste avec les seules inscriptions du compte. */
-    public function index(Request $request, ?string $name = null): View
+       public function index(Request $request, ?string $name = null): View|JsonResponse|RedirectResponse
     {
         $category = null;
         $query = Tournament::query()->with('category')
             ->withCount(['registrations as active_registrations_count' => fn ($registrations) => $registrations->active()]);
+        $disciplines = Category::disciplines();
 
         if ($name !== null) {
             $category = Category::query()->get()->first(
@@ -78,12 +89,57 @@ class TournamentController extends Controller
             );
             abort_unless($category, 404, 'Catégorie introuvable.');
             $query->whereIn('categorie_id', $category->subtreeIds());
+            $disciplines->whereIn('categorie.id', $category->subtreeIds());
         }
 
-        $tournois = $query->orderBy('date_debut')->get();
+        // 1. Validation des filtres (tous facultatifs)
+        $validator = Validator::make($request->query(), [
+            'recherche' => ['nullable', 'string', 'max:100'],
+            'discipline' => [
+                'nullable', 'integer',
+                Rule::exists('categorie', 'id')->where(
+                    fn (QueryBuilder $q) => $q->whereIn('id', Category::disciplines()->select('categorie.id')),
+                ),
+            ],
+            'statut' => ['nullable', 'integer', 'exists:statut_tournoi,id'],
+            'date_min' => ['nullable', 'date'],
+            'date_max' => ['nullable', 'date', 'after_or_equal:date_min'],
+            'ouverts' => ['nullable', 'boolean'],
+            'tri' => ['nullable', 'string', Rule::in(array_keys(self::TRIS))],
+        ], [
+            'discipline.exists' => 'Choisis une discipline valide.',
+            'statut.exists' => 'Choisis un statut de tournoi valide.',
+            'tri.in' => 'Choisis un tri valide.',
+            'date_max.after_or_equal' => 'La date « jusqu’au » doit être après la date « à partir du ».',
+        ]);
+
+        if ($validator->fails()) {
+            return ErrorHandler::respond(
+                $request, ErrorHandler::VALIDATION_FAILED, 422, 'sport',
+                $validator->errors()->messages(),
+                $request->only(['recherche', 'discipline', 'statut', 'date_min', 'date_max', 'ouverts', 'tri']),
+                $name !== null ? ['name' => $name] : [],
+            );
+        }
+
+        $data = $validator->validated();
+        $filtres = [
+            'recherche' => isset($data['recherche']) && trim($data['recherche']) !== '' ? trim($data['recherche']) : null,
+            'discipline' => isset($data['discipline']) ? (int) $data['discipline'] : null,
+            'statut' => isset($data['statut']) ? (int) $data['statut'] : null,
+            'date_min' => $data['date_min'] ?? null,
+            'date_max' => $data['date_max'] ?? null,
+            'ouverts' => (bool) ($data['ouverts'] ?? false),
+            'tri' => $data['tri'] ?? 'date_asc',
+        ];
+
+        // 2. Toute la catégorie (pour « Mes inscriptions ») + liste filtrée
+        $tousLesTournois = (clone $query)->orderBy('date_debut')->get();
+        $tournois = $this->appliquerFiltres(clone $query, $filtres)->get();
+
         $inscriptions = $request->user()->registrations()->with('status')
-            ->whereIn('tournoi_id', $tournois->modelKeys())->get()->keyBy('tournoi_id');
-        $mesInscriptions = $tournois->filter(fn (Tournament $tournoi) => $inscriptions->get($tournoi->id)?->isActive());
+            ->whereIn('tournoi_id', $tousLesTournois->modelKeys())->get()->keyBy('tournoi_id');
+        $mesInscriptions = $tousLesTournois->filter(fn (Tournament $tournoi) => $inscriptions->get($tournoi->id)?->isActive());
 
         return view('sport', [
             'name' => $category?->nom ?? 'Tous les tournois',
@@ -91,80 +147,51 @@ class TournamentController extends Controller
             'tournois' => $tournois,
             'inscriptions' => $inscriptions,
             'mesInscriptions' => $mesInscriptions,
+            'filtres' => $filtres,
+            'filtresActifs' => collect($filtres)->except('tri')->filter()->count(),
+            'disciplines' => $disciplines->orderBy('nom')->get(['categorie.id', 'categorie.nom']),
+            'statuts' => TournamentStatus::query()->orderBy('id')->get(['id', 'libelle']),
+            'tris' => self::TRIS,
         ]);
     }
 
-    /** Affiche la situation réelle et le formulaire seulement lorsque la participation est possible. */
-    public function showRegistration(Request $request, int $id): View
+    private function appliquerFiltres(Builder $query, array $filtres): Builder
     {
-        $tournoi = Tournament::query()->with('category')
-            ->withCount(['registrations as active_registrations_count' => fn ($registrations) => $registrations->active()])
-            ->findOrFail($id);
-        $inscription = $request->user()->registrations()->with('status')->where('tournoi_id', $id)->first();
+        // « ! » échappe %, _ et ! tapés par l’utilisateur
+        $recherche = $filtres['recherche'] !== null
+            ? '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $filtres['recherche']).'%'
+            : null;
 
-        return view('inscription', [
-            'tournoi' => $tournoi,
-            'utilisateur' => $request->user(),
-            'inscription' => $inscription,
-            'dejaInscrit' => $inscription?->isActive() ?? false,
-            'inscriptionsFermees' => $tournoi->registrationDeadlinePassed(),
-            'tournoiComplet' => $tournoi->nombre_max_participants !== null
-                && $tournoi->active_registrations_count >= $tournoi->nombre_max_participants,
-        ]);
-    }
-
-    /** Inscrit ou réactive une participation annulée, sans doublon ni ID de statut fixe. */
-    public function register(Request $request, int $id): JsonResponse|RedirectResponse
-    {
-        try {
-            $error = DB::transaction(function () use ($request, $id): ?string {
-                // Sur MySQL, le verrou du tournoi sérialise les dernières places et les doublons.
-                $tournoi = Tournament::query()->lockForUpdate()->findOrFail($id);
-                $inscription = $request->user()->registrations()->with('status')->where('tournoi_id', $id)->first();
-
-                if ($inscription?->isActive()) {
-                    return ErrorHandler::TOURNAMENT_ALREADY_REGISTERED;
-                }
-                if ($tournoi->registrationDeadlinePassed()) {
-                    return ErrorHandler::TOURNAMENT_REGISTRATION_CLOSED;
-                }
-                if ($tournoi->nombre_max_participants !== null
-                    && $tournoi->registrations()->active()->count() >= $tournoi->nombre_max_participants) {
-                    return ErrorHandler::TOURNAMENT_FULL;
-                }
-
-                $pending = RegistrationStatus::where('code', RegistrationStatus::PENDING)->first();
-                if (! $pending || ($inscription && ! $inscription->isCancelled())) {
-                    return ErrorHandler::TOURNAMENT_REGISTRATION_UNAVAILABLE;
-                }
-
-                // Réutiliser le pivot annulé conserve son ID et respecte l’unicité utilisateur/tournoi.
-                $inscription ??= new TournamentRegistration;
-                $inscription->user()->associate($request->user());
-                $inscription->tournament()->associate($tournoi);
-                $inscription->status()->associate($pending);
-                $inscription->date_inscription = now();
-                $inscription->save();
-
-                return null;
+        $query
+            ->when($recherche, fn (Builder $q, string $motif) => $q->whereRaw("tournoi.nom LIKE ? ESCAPE '!'", [$motif]))
+            ->when($filtres['discipline'], fn (Builder $q, int $id) => $q->where('tournoi.categorie_id', $id))
+            ->when($filtres['statut'], fn (Builder $q, int $id) => $q->where('tournoi.statut_id', $id))
+            ->when($filtres['date_min'], fn (Builder $q, string $d) => $q->where('tournoi.date_debut', '>=', Carbon::parse($d)->startOfDay()))
+            ->when($filtres['date_max'], fn (Builder $q, string $d) => $q->where('tournoi.date_debut', '<=', Carbon::parse($d)->endOfDay()))
+            ->when($filtres['ouverts'], function (Builder $q): void {
+                $now = now();
+                // Date limite non dépassée...
+                $q->where(fn (Builder $date) => $date
+                    ->where('tournoi.date_limite_inscription', '>=', $now)
+                    ->orWhere(fn (Builder $sansLimite) => $sansLimite
+                        ->whereNull('tournoi.date_limite_inscription')
+                        ->where('tournoi.date_debut', '>=', $now)))
+                // ...et au moins une place libre
+                    ->where(fn (Builder $places) => $places
+                        ->whereNull('tournoi.nombre_max_participants')
+                        ->orWhere('tournoi.nombre_max_participants', '>', function (QueryBuilder $count): void {
+                            $count->from('inscription')
+                                ->join('statut_inscription', 'statut_inscription.id', '=', 'inscription.statut_id')
+                                ->whereColumn('inscription.tournoi_id', 'tournoi.id')
+                                ->whereIn('statut_inscription.code', RegistrationStatus::ACTIVE_CODES)
+                                ->selectRaw('count(*)');
+                        }));
             });
-        } catch (QueryException $exception) {
-            report($exception);
-            $error = ErrorHandler::TOURNAMENT_REGISTRATION_FAILED;
-        }
 
-        if ($error !== null) {
-            $status = in_array($error, [ErrorHandler::TOURNAMENT_REGISTRATION_UNAVAILABLE, ErrorHandler::TOURNAMENT_REGISTRATION_FAILED], true)
-                ? 503 : 409;
-
-            return ErrorHandler::respond($request, $error, $status, 'tournament.registration', routeParameters: ['id' => $id]);
-        }
-
-        $message = 'Inscription enregistrée, en attente de confirmation.';
-        if ($request->expectsJson()) {
-            return response()->json(['message' => $message, 'redirect_url' => route('tournament.registration', ['id' => $id])]);
-        }
-
-        return redirect()->route('tournament.registration', ['id' => $id])->with('success', $message);
+        return match ($filtres['tri']) {
+            'date_desc' => $query->orderByDesc('tournoi.date_debut'),
+            'nom' => $query->orderBy('tournoi.nom'),
+            default => $query->orderBy('tournoi.date_debut'),
+        };
     }
 }
