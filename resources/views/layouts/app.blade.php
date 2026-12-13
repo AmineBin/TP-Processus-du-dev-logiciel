@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     @stack('styles')
 </head>
-<body class="@yield('body-class')">
+<body class="@yield('body-class') @auth role-{{ strtolower(auth()->user()->role?->code ?? '') }} @endauth">
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 
 @includeWhen(auth()->check(), 'partials.nav')

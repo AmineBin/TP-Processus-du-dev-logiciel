@@ -56,6 +56,11 @@
     --rank-diamond: #8d7cff;
     --rank-master: #e0527a;
 
+    /* --- Rôles : couleur du compte connecté (bandeau et badge de navigation) --- */
+    --role-player: var(--accent);
+    --role-organizer: var(--warning);
+    --role-admin: var(--danger);
+
     /* Dégradé de marque : en-têtes et bannières. Une seule définition. */
     --gradient-brand: linear-gradient(125deg, var(--primary-deep), var(--primary) 55%, var(--accent-deep));
 

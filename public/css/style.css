@@ -1421,6 +1421,26 @@ button:disabled {
     margin: 0;
 }
 
+/* Rôle du compte connecté : bandeau de couleur et badge, pour savoir sur quel compte on est. */
+.role-utilisateur { --role-color: var(--role-player); }
+.role-organisateur { --role-color: var(--role-organizer); }
+.role-admin { --role-color: var(--role-admin); }
+
+.nav {
+    border-top: 4px solid var(--role-color, transparent);
+}
+
+.role-badge {
+    padding: 2px var(--space-2);
+    border: 1px solid var(--role-color);
+    border-radius: var(--radius-pill);
+    color: var(--role-color);
+    font-size: 0.75rem;
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
 /* --- Alertes unifiées --- */
 
 .alert {

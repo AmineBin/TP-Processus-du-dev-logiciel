@@ -43,6 +43,7 @@
                     <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
                 </svg>
                 <span>{{ $utilisateur->nom_utilisateur }}</span>
+                <span class="role-badge">{{ $utilisateur->isAdmin() ? 'Admin' : ($utilisateur->isOrganizer() ? 'Organisateur' : 'Joueur') }}</span>
             </a>
 
             <form class="nav-logout" method="POST" action="{{ route('logout') }}">
