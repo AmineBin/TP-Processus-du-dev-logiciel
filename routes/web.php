@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\OrganizerRequestController as AdminOrganizerRequestController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\OrganizerRegistrationController;
 use App\Http\Controllers\OrganizerRequestController;
 use App\Http\Controllers\ProfilController;
@@ -48,6 +49,7 @@ Route::middleware('active')->group(function (): void {
 
         Route::post('/logout', [UserController::class, 'logout'])->name('logout');
         Route::get('/home', [HomeController::class, 'index'])->name('home');
+        Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leaderboard');
         Route::get('/sport/{name?}', [TournamentController::class, 'index'])->name('sport');
         Route::get('/tournoi/{id}/inscription', [TournamentController::class, 'showRegistration'])
             ->whereNumber('id')->name('tournament.registration');
