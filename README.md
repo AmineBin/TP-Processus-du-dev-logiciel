@@ -66,16 +66,65 @@ Le workflow utilise `main`, `develop` et une branche `feature/<nom>` par fonctio
 
 ## Environnement technique
 
-Application Laravel 13 exécutée en local. Docker sert uniquement à lancer MySQL 8.4 et Adminer.
+Application Laravel 13 avec MySQL 8.4 et Adminer. Docker peut exécuter toute
+l'application, sans installer PHP ni Composer sur votre machine.
 
 ### Prérequis
 
-- PHP 8.3 ou plus récent, avec l'extension `pdo_mysql`
-- Composer
 - Docker avec Docker Compose
-- Node.js et npm uniquement si vous modifiez les ressources front-end
+- Pour exécuter PHP hors Docker : PHP 8.4.1 ou plus récent, avec les extensions
+  `pdo_mysql`, `pdo_sqlite`, `mbstring`, `intl` et XML, ainsi que Composer.
+  Les dépendances verrouillées dans `composer.lock` nécessitent PHP 8.4.1 minimum.
+- Node.js et npm uniquement pour compiler les ressources Vite. Les pages actuelles
+  utilisent les feuilles CSS de `public/css/` et fonctionnent sans compilation.
 
 ## Installation
+
+### Avec Docker
+
+Depuis la racine du projet, pour une première installation :
+
+```bash
+cp .env.example .env
+docker compose build app
+docker compose run --rm app composer install --no-interaction --prefer-dist
+docker compose run --rm app php artisan key:generate
+docker compose run --rm app php artisan migrate
+docker compose run --rm app php artisan db:seed --class=RoleSeeder
+docker compose up -d --wait
+```
+
+L'application est accessible sur http://localhost:8000 et Adminer sur
+http://localhost:8080. MySQL démarre automatiquement avant les commandes Laravel.
+Le code est monté dans le conteneur : les modifications sont visibles sans rebuild.
+Le serveur PHP intégré est réservé au développement local.
+
+Pour charger les données de démonstration et les comptes de test ci-dessous :
+
+```bash
+docker compose exec app php artisan db:seed --class=DemoSeeder
+```
+
+Commandes courantes :
+
+```bash
+docker compose up -d --wait             # Redémarrer le projet déjà installé
+docker compose logs -f app              # Consulter les logs
+docker compose exec app php artisan test
+sh tests/smoke-http.sh                  # Vérifier les pages et CSS via HTTP avec curl
+docker compose down                    # Arrêter sans supprimer les données
+```
+
+Le service `app` utilise PHP 8.4 et Composer. Dans le conteneur, `DB_HOST=mysql` et
+`DB_PORT=3306` remplacent les valeurs de `.env`, qui restent adaptées à PHP exécuté
+sur votre machine. L'option `--no-reload` conserve ces variables dans le serveur
+HTTP. Après modification de `.env`, lancez `docker compose restart app`.
+Les fichiers créés appartiennent à l'UID/GID `1000:1000` par
+défaut. Sous Linux, si vos IDs sont différents, ajoutez `LOCAL_UID` et `LOCAL_GID`
+dans `.env` avec les valeurs de `id -u` et `id -g` avant l'installation.
+Si le port `8000` est occupé, définissez `APP_PORT` et adaptez `APP_URL` dans `.env`.
+
+### Avec PHP et Composer sur votre machine
 
 Depuis la racine du projet :
 
@@ -83,7 +132,7 @@ Depuis la racine du projet :
 composer install
 cp .env.example .env
 php artisan key:generate
-docker compose up -d
+docker compose up -d mysql adminer
 php artisan migrate
 php artisan db:seed --class=RoleSeeder
 ```
@@ -134,8 +183,17 @@ désactivé. Voir [les scénarios et précautions](docs/demo-data.md).
 
 ## Lancement
 
+Avec Docker, après l'installation :
+
 ```bash
-docker compose up -d
+docker compose up -d --wait
+```
+
+Avec PHP sur votre machine, ne lancez que les services de base de données pour
+éviter un conflit sur le port `8000` :
+
+```bash
+docker compose up -d mysql adminer
 php artisan serve
 ```
 
@@ -144,7 +202,11 @@ prototype (`Models/`, `Controller/`, `Vue/`, `css/` et `index.php` à la racine)
 retiré ; ne pas le confondre avec les dossiers Laravel sous `app/`, `resources/`
 et `public/`.
 
-L'application est accessible sur http://localhost:8000. Exécutez les commandes Laravel directement sur votre machine, par exemple `php artisan migrate` ou `php artisan test`. MySQL écoute uniquement en local sur le port `3307`.
+L'application est accessible sur http://localhost:8000. Avec Docker, préfixez les
+commandes Laravel par `docker compose exec app`, par exemple
+`docker compose exec app php artisan migrate`. Avec PHP local, exécutez-les
+directement, par exemple `php artisan migrate` ou `php artisan test`. MySQL écoute
+uniquement en local sur le port `3307`.
 
 Adminer est accessible sur http://localhost:8080. Sur la page de connexion, choisissez **MySQL**, puis utilisez : serveur `mysql` (nom du service Docker, et non `127.0.0.1`), utilisateur `laravel`, mot de passe `password`, base `laravel`. Ces identifiants correspondent aux valeurs par défaut de `.env.example` ; utilisez ceux de votre `.env` si vous les avez modifiés. Adminer n'est accessible que depuis votre machine.
 
