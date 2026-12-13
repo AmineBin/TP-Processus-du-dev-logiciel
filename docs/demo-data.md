@@ -58,9 +58,10 @@ et ses identifiants actuels restent valables.
 | Catégories racines | 3 |
 | Disciplines | 10 |
 | Utilisateurs | 14 : 2 comptes du jeu minimal et 12 comptes supplémentaires, dont 2 organisateurs et 1 compte désactivé |
-| Tournois | 15 |
-| Inscriptions | 23 : 21 confirmées, 1 en attente et 1 annulée |
+| Tournois | 17, dont 3 terminés avec leurs résultats |
+| Inscriptions | 49 : 47 confirmées, 1 en attente et 1 annulée |
 | Demandes organisateur | 7 : 5 en attente, 1 approuvée et 1 refusée |
+| Classements | 21 rangs sur 3 tournois terminés, et le total de points de chaque joueur classé |
 
 Les totaux réels peuvent être supérieurs si la base contenait déjà des données.
 
@@ -68,12 +69,12 @@ Les totaux réels peuvent être supérieurs si la base contenait déjà des donn
 
 | Racine | Discipline | Page | Tournois du seed |
 | --- | --- | --- | --- |
-| Jeux vidéo | FPS | `/sport/fps` | 3 |
+| Jeux vidéo | FPS | `/sport/fps` | 4 |
 | Jeux vidéo | Combat | `/sport/combat` | 2 |
 | Jeux vidéo | Speedrun | `/sport/speedrun` | 1 |
 | Sports | Football | `/sport/football` | 2 |
 | Sports | Basketball | `/sport/basketball` | 1 |
-| Sports | Tennis | `/sport/tennis` | 1 |
+| Sports | Tennis | `/sport/tennis` | 2 |
 | Sports | Natation | `/sport/natation` | 1 |
 | Jeux de table | Échecs | `/sport/echecs` | 2 |
 | Jeux de table | Poker | `/sport/poker` | 2 |
@@ -94,8 +95,10 @@ par la base : ne pas supposer qu’un tournoi a un ID fixe.
 | Démo — Open blitz échecs | Le compte de visite est déjà inscrit : la fiche affiche le message correspondant. |
 | Démo — Masters échecs | Tournoi dans deux jours, clôture demain. |
 | Démo — Arena Counter-Strike | Tournoi en cours, avec clôture passée. |
-| Démo — Finale poker terminée | Tournoi passé, terminé la semaine précédente. |
-| Démo — Coupe rétro terminée | Autre exemple de tournoi terminé. |
+| Démo — Finale poker terminée | Tournoi terminé et classé : ses points apparaissent dans `/leaderboard`. |
+| Démo — Coupe rétro terminée | Tournoi terminé **sans résultats** : connecté en organisateur, ouvrir « Résultats » et classer les 6 participants. |
+| Démo — Ligue FPS d’automne | Tournoi terminé et classé (jeux vidéo). |
+| Démo — Open tennis d’automne | Tournoi terminé et classé (sports). |
 
 Les autres tournois servent à varier les textes, les règlements, les dates et les
 capacités visibles sur les cartes. Le poker utilise uniquement des jetons fictifs,
@@ -106,7 +109,7 @@ les informations du compte et ses participations, avec un bouton de déconnexion
 Les badges de participation distinguent attente, confirmation et annulation ; une
 participation annulée ne réserve pas de place et peut être réactivée si le tournoi
 reste ouvert. Les nouveaux POST d’inscription créent un état « En attente », pas une
-confirmation immédiate. Le seed conserve ses 23 participations initiales, dont les
+confirmation immédiate. Le seed conserve ses 49 participations initiales, dont les
 trois du compte de visite qui montrent chacun des badges : « Masters échecs » en
 attente, « Open basket 3 contre 3 » annulée et donc réactivable, et « Finale poker
 terminée » confirmée sur un tournoi passé.
