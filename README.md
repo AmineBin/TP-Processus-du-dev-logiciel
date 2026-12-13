@@ -148,8 +148,8 @@ comptes déjà présents conservent leurs mots de passe et leurs rôles.
 
 ## Données de démonstration
 
-Pour découvrir le frontend avec 15 tournois, 13 catégories, 23 inscriptions et
-7 demandes organisateur :
+Pour découvrir le frontend avec 17 tournois (dont 3 terminés et classés),
+13 catégories, 49 inscriptions et 7 demandes organisateur :
 
 ```bash
 php artisan db:seed --class=DemoSeeder
@@ -160,7 +160,7 @@ php artisan db:seed --class=DemoSeeder
 | Rôle | Adresse | Mot de passe | À tester |
 | --- | --- | --- | --- |
 | Utilisateur | `demo.visiteur@example.test` | `DemoTournois2026!` | Accueil, disciplines, inscriptions et profil avec les trois badges |
-| Organisateur | `organisateur@example.com` | `password` | « Créer un tournoi » et les 15 tournois de démonstration |
+| Organisateur | `organisateur@example.com` | `password` | « Créer un tournoi », valider les inscriptions, saisir les résultats de la « Coupe rétro terminée » |
 | Administrateur | `admin@example.com` | `password` | `/admin-panel` : file d’attente, approbation et refus motivé |
 
 Ces mots de passe ne s’appliquent **qu’à la création du compte** : un compte déjà
@@ -171,6 +171,23 @@ démonstration et ne fonctionne qu’en `local` ou `testing`.
 Comptes complémentaires : `demo.joueur01@example.test` à `demo.joueur08@example.test`
 pour remplir les tournois, et `demo.inactif@example.test` pour le refus d’un compte
 désactivé. Voir [les scénarios et précautions](docs/demo-data.md).
+
+### E-mails de test
+
+Mailpit capture tous les e-mails sur http://localhost:8025. Un compte créé par le
+formulaire d'inscription doit **confirmer son adresse** avant de pouvoir se
+connecter : ouvrir le message dans Mailpit et cliquer sur le lien. Les comptes de
+démonstration sont déjà confirmés. Les autres e-mails (mot de passe oublié,
+décision sur une demande organisateur, inscription validée) arrivent au même
+endroit.
+
+### Repartir de zéro
+
+Pour retrouver exactement le jeu de démonstration (efface toutes les données locales) :
+
+```bash
+docker compose exec app php artisan migrate:fresh --seed --seeder=DemoSeeder
+```
 
 ## Documentation technique
 
@@ -212,7 +229,7 @@ uniquement en local sur le port `3307`.
 
 Adminer est accessible sur http://localhost:8080. Sur la page de connexion, choisissez **MySQL**, puis utilisez : serveur `mysql` (nom du service Docker, et non `127.0.0.1`), utilisateur `laravel`, mot de passe `password`, base `laravel`. Ces identifiants correspondent aux valeurs par défaut de `.env.example` ; utilisez ceux de votre `.env` si vous les avez modifiés. Adminer n'est accessible que depuis votre machine.
 
-Le fichier `.env` est privé et ignoré par Git. Les identifiants de `.env.example` sont destinés uniquement au développement local. Si vous modifiez `DB_PORT`, ajustez également `FORWARD_DB_PORT` pour qu'ils restent identiques. Si le port `8080` est occupé, modifiez `ADMINER_PORT` dans `.env`. Les identifiants MySQL ne sont appliqués qu'à la création du volume : pour repartir de zéro, utilisez `docker compose down -v` (cette commande efface les données).
+Le fichier `.env` est privé et ignoré par Git. Les identifiants de `.env.example` sont destinés uniquement au développement local. Si vous modifiez `DB_PORT`, ajustez également `FORWARD_DB_PORT` pour qu'ils restent identiques. Si le port `8080` est occupé, modifiez `ADMINER_PORT` dans `.env` ; pour Mailpit, `MAILPIT_UI_PORT` (8025) et `MAILPIT_SMTP_PORT` (1025). Les identifiants MySQL ne sont appliqués qu'à la création du volume : pour repartir de zéro, utilisez `docker compose down -v` (cette commande efface les données).
 
 
 Arrêt de la base de données (les données sont conservées) : `docker compose down`.
