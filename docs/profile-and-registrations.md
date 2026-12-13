@@ -2,7 +2,8 @@
 
 Cette intégration reprend le profil et l’affichage des inscriptions de `developDB`
 (PR #9), sans remplacer les parcours d’authentification et de création de tournois
-existants. Aucune migration ni modification des données locales n’est nécessaire.
+existants. La migration ajoute `gagnant_id` nullable à `tournoi` ; l’appliquer avec
+`php artisan migrate` avant d’utiliser la clôture.
 
 ## Routes et navigation
 
@@ -15,6 +16,8 @@ Toutes ces routes sont dans le groupe `web`, puis `active` et `auth`.
 | GET | `/sport/{name}` | `sport` | Catégorie identifiée par son slug et tous ses descendants. |
 | GET | `/tournoi/{id}/inscription` | `tournament.registration` | Situation du joueur et confirmation possible. |
 | POST | `/tournoi/{id}/inscription` | `tournament.registration.store` | Inscription ou réactivation d’une participation annulée. |
+| GET | `/tournoi/{id}/participants` | `tournament.participants` | Vue d’ensemble des inscrits, réservée à l’organisateur du tournoi et aux administrateurs. |
+| POST | `/tournoi/{id}/cloturer` | `tournament.close` | Clôturer comme terminé ou annulé ; seul l’organisateur peut le faire. |
 | POST | `/logout` | `logout` | Déconnexion, accessible par le bouton du profil. |
 
 `/tournament` reste le formulaire de **création** réservé aux organisateurs.
@@ -32,7 +35,9 @@ routes nommées, pas des URL reconstituées à la main.
 | `ProfilController` | Charger uniquement le compte de la session, son âge et ses inscriptions. |
 | `TournamentController::index` | Résoudre le slug, charger les tournois et les inscriptions du seul spectateur connecté. |
 | `TournamentController::showRegistration` | Charger la situation réelle, les places et la clôture ; aucun flash de succès ne décide si le joueur est inscrit. |
-| `TournamentController::register` | Vérifier les règles et créer ou réactiver la participation dans une transaction. |
+| `TournamentController::register` | Refuser l’inscription de l’organisateur, vérifier les règles et créer ou réactiver une participation dans une transaction. |
+| `TournamentController::participants` | Afficher les inscrits et proposer la clôture à l’organisateur. |
+| `TournamentController::close` | Valider le résultat et le gagnant, clôturer le tournoi et attribuer les points dans une transaction. |
 | `Category::subtreeIds()` | Inclure une catégorie, ses tournois directs et tous ses descendants. |
 | `TournamentRegistration` | Représenter le pivot `inscription` et distinguer les participations actives des annulations. |
 | `RegistrationStatus` | Définir les codes métier et lire leurs IDs réels dans `statut_inscription`. |
@@ -86,15 +91,27 @@ flowchart LR
     Confirmed -. "Annulation hors du périmètre des endpoints actuels" .-> Cancelled
 ```
 
-Il n’y a **pas de nouvel endpoint d’annulation ou d’approbation** dans ce changement.
+Il n’y a **pas de nouvel endpoint pour annuler ou confirmer une participation**.
 Les transitions vers `ANNULEE` ou `CONFIRMEE` peuvent provenir de données existantes
 ou de futurs traitements métier. Cette intégration lit correctement ces états et
 permet seulement la réinscription depuis un état annulé.
 
+## Vue d’ensemble et clôture du tournoi
+
+L’organisateur ne peut pas s’inscrire à son propre tournoi ; la liste et la page
+d’inscription affichent à sa place un lien « Vue d’ensemble ». Cette page montre
+les participants et permet à l’organisateur de clôturer le tournoi comme
+`TERMINE` ou `ANNULE`. Pour un tournoi terminé, le gagnant doit être choisi parmi
+les inscriptions actives (`EN_ATTENTE` ou `CONFIRMEE`), et il faut au moins deux
+participants actifs. Le gagnant reçoit 200
+points et chaque autre participant actif perd 150 points, selon le service de
+classement existant (un score ne descend pas sous zéro). Une annulation ne modifie
+aucun score. La clôture est atomique et ne peut pas être appliquée deux fois.
+
 ## Enregistrement et limites
 
 1. Charger et verrouiller le tournoi dans une transaction.
-2. Refuser une participation déjà active, puis vérifier la clôture et la capacité.
+2. Refuser l’organisateur, une participation déjà active, puis vérifier la clôture et la capacité.
 3. Compter les lignes `EN_ATTENTE` et `CONFIRMEE`, pas les annulations.
 4. Rechercher `EN_ATTENTE` par code, sans imposer `statut_id = 1`.
 5. Créer la participation depuis le compte de session ou réutiliser son pivot annulé.
@@ -129,9 +146,9 @@ renvoie 404. Un visiteur ou un compte désactivé reste contrôlé par les middl
 existants. Les listes et le détail masquent le formulaire si la participation est
 active, la date dépassée ou le tournoi complet ; le POST vérifie à nouveau les règles.
 
-Les badges décrivent les **participations**. Le cycle métier du statut du tournoi
-`A_VENIR` / `EN_COURS` / `TERMINE` reste distinct : il n’y a pas de nouveau workflow
-automatique des tournois dans cette intégration.
+Les badges décrivent les **participations**. Le statut du tournoi passe à `TERMINE`
+ou `ANNULE` lors de la clôture explicite par son organisateur ; les tournois
+clôturés n’acceptent plus d’inscriptions.
 
 ## Nettoyage de l’ancien prototype
 

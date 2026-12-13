@@ -1,0 +1,96 @@
+.tournament-close-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid rgba(120, 103, 240, 0.35);
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, rgba(120, 103, 240, 0.1), rgba(0, 206, 201, 0.05));
+}
+
+.tournament-close-form__intro,
+.tournament-close-form__hint {
+    grid-column: 1 / -1;
+}
+
+.tournament-close-form__intro h3 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.tournament-close-form__intro p,
+.tournament-close-form__hint {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.tournament-close-form__field {
+    display: grid;
+    align-content: start;
+    gap: 7px;
+}
+
+.tournament-close-form__field label {
+    color: var(--text);
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.tournament-close-form__field select {
+    width: 100%;
+    min-height: 46px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.tournament-close-form__submit {
+    justify-self: start;
+    min-height: 46px;
+    padding: 10px 20px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: linear-gradient(120deg, var(--purple), #5e55d6);
+    color: white;
+    font-weight: 700;
+    box-shadow: 0 6px 16px rgba(120, 103, 240, 0.22);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.tournament-close-form__submit:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+    box-shadow: 0 9px 22px rgba(120, 103, 240, 0.32);
+}
+
+.request-actions .button-remove-participant {
+    padding: 9px 16px;
+    border: 1px solid rgba(239, 68, 68, 0.55);
+    border-radius: 9px;
+    background: rgba(239, 68, 68, 0.12);
+    color: #ffb4b4;
+    font-weight: 700;
+    transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.request-actions .button-remove-participant:hover {
+    transform: translateY(-1px);
+    border-color: var(--danger);
+    background: var(--danger);
+    color: white;
+}
+
+@media (max-width: 600px) {
+    .tournament-close-form {
+        grid-template-columns: 1fr;
+        padding: 16px;
+    }
+
+    .tournament-close-form__submit {
+        width: 100%;
+    }
+}

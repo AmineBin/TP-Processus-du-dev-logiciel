@@ -22,7 +22,7 @@ class StoreTournamentRequest extends ValidatedRequest
             'date_debut' => ['required', 'date'],
             'date_fin' => ['required', 'date', 'after:date_debut'],
             'date_limite_inscription' => ['required', 'date', 'before_or_equal:date_debut'],
-            'nombre_max_participants' => ['required', 'integer', 'min:1', 'max:2147483647'],
+            'nombre_max_participants' => ['required', 'integer', 'min:2', 'max:2147483647'],
             'categorie_id' => [
                 'required',
                 'integer',

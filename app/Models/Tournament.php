@@ -35,6 +35,7 @@ class Tournament extends Model
             'date_fin' => 'datetime',
             'date_limite_inscription' => 'datetime',
             'nombre_max_participants' => 'integer',
+            'gagnant_id' => 'integer',
         ];
     }
 
@@ -73,5 +74,23 @@ class Tournament extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'categorie_id');
+    }
+
+    /** @return BelongsTo<TournamentStatus, $this> Statut métier du tournoi. */
+    public function status(): BelongsTo
+    {
+        return $this->belongsTo(TournamentStatus::class, 'statut_id');
+    }
+
+    /** @return BelongsTo<User, $this> Gagnant choisi lors de la clôture, le cas échéant. */
+    public function winner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'gagnant_id');
+    }
+
+    /** Un tournoi clôturé n’accepte plus d’inscriptions ni de nouvelle clôture. */
+    public function isClosed(): bool
+    {
+        return in_array($this->status?->code, [TournamentStatus::TERMINE, TournamentStatus::ANNULE], true);
     }
 }

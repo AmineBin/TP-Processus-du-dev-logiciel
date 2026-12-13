@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Participants — {{ $tournoi->nom }}</title>
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/tournament-participants.css') }}">
 </head>
 <body>
 <header class="header">
@@ -33,6 +34,45 @@
                     ({{ max(0, $tournoi->nombre_max_participants - $actifs) }} restante(s))
                 @endif
             </p>
+            @if ($tournoi->isClosed())
+                <p>
+                    Tournoi {{ strtolower($tournoi->status?->libelle ?? $tournoi->status?->code ?? 'clôturé') }}.
+                    @if ($tournoi->winner)
+                        Gagnant : {{ $tournoi->winner->prenom }} {{ $tournoi->winner->nom }}
+                        ({{ $tournoi->winner->nom_utilisateur }}).
+                    @endif
+                </p>
+            @elseif ((int) $tournoi->organisateur_id === (int) auth()->id())
+                <form method="POST" class="tournament-close-form"
+                      action="{{ route('tournament.close', ['id' => $tournoi->id]) }}">
+                    @csrf
+                    <div class="tournament-close-form__intro">
+                        <h3>Clôturer le tournoi</h3>
+                        <p>Choisis le résultat du tournoi. Une clôture ne peut pas être annulée.</p>
+                    </div>
+                    <div class="tournament-close-form__field">
+                        <label for="resultat">Résultat</label>
+                        <select id="resultat" name="resultat" required>
+                            <option value="TERMINE">Terminé</option>
+                            <option value="ANNULE">Annulé</option>
+                        </select>
+                    </div>
+                    <div class="tournament-close-form__field">
+                        <label for="gagnant_id">Gagnant</label>
+                        <select id="gagnant_id" name="gagnant_id">
+                            <option value="">Choisir un gagnant</option>
+                            @foreach ($participantsActifs as $participant)
+                                <option value="{{ $participant->utilisateur_id }}">
+                                    {{ $participant->user->prenom }} {{ $participant->user->nom }}
+                                    ({{ $participant->user->nom_utilisateur }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <p class="tournament-close-form__hint">Obligatoire pour terminer le tournoi. Il faut au moins deux participants actifs.</p>
+                    <button type="submit" class="tournament-close-form__submit">Clôturer le tournoi</button>
+                </form>
+            @endif
 
             <nav class="admin-filters" aria-label="Filtrer par statut">
                 <a class="admin-filter {{ $statut === null ? 'is-active' : '' }}"
@@ -73,13 +113,13 @@
                             </div>
                         </div>
 
-                        @if ($inscription->isActive())
+                        @if (! $tournoi->isClosed() && $inscription->isActive())
                             <div class="request-actions" aria-label="Actions pour {{ $inscription->user->nom_utilisateur }}">
                                 {{-- Retirer annule l’inscription : la place est rendue, la trace conservée. --}}
                                 <form method="POST"
                                       action="{{ route('tournament.participants.remove', ['id' => $tournoi->id, 'registrationId' => $inscription->id]) }}">
                                     @csrf
-                                    <button type="submit" class="button-refuse">Retirer</button>
+                                    <button type="submit" class="button-remove-participant">Retirer</button>
                                 </form>
                             </div>
                         @endif

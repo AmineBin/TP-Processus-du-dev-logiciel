@@ -96,6 +96,20 @@ class AuthenticationIntegrationTest extends TestCase
         );
     }
 
+    public function test_home_shows_the_top_ten_players_by_general_points(): void
+    {
+        $user = User::where('email', 'test@example.com')->firstOrFail();
+        $this->actingAs($user)->get('/home')->assertOk()
+            ->assertSee('Top 10 du classement')
+            ->assertViewHas('topPlayers', function ($players): bool {
+                $points = $players->pluck('points')->all();
+                $sortedPoints = $points;
+                rsort($sortedPoints);
+
+                return count($points) === 10 && $points === $sortedPoints;
+            });
+    }
+
     public function test_only_admins_see_the_organizer_validation_link_on_home(): void
     {
         $user = User::where('email', 'test@example.com')->firstOrFail();

@@ -63,6 +63,22 @@ final class ErrorHandler
 
     public const TOURNAMENT_REGISTRATION_FAILED = 'TOURNAMENT_REGISTRATION_FAILED';
 
+    public const TOURNAMENT_ORGANIZER_CANNOT_REGISTER = 'TOURNAMENT_ORGANIZER_CANNOT_REGISTER';
+
+    public const TOURNAMENT_CLOSE_FORBIDDEN = 'TOURNAMENT_CLOSE_FORBIDDEN';
+
+    public const TOURNAMENT_ALREADY_CLOSED = 'TOURNAMENT_ALREADY_CLOSED';
+
+    public const TOURNAMENT_CLOSE_INVALID_RESULT = 'TOURNAMENT_CLOSE_INVALID_RESULT';
+
+    public const TOURNAMENT_CLOSE_WINNER_REQUIRED = 'TOURNAMENT_CLOSE_WINNER_REQUIRED';
+
+    public const TOURNAMENT_CLOSE_WINNER_INVALID = 'TOURNAMENT_CLOSE_WINNER_INVALID';
+
+    public const TOURNAMENT_CLOSE_INSUFFICIENT_PARTICIPANTS = 'TOURNAMENT_CLOSE_INSUFFICIENT_PARTICIPANTS';
+
+    public const TOURNAMENT_CLOSE_FAILED = 'TOURNAMENT_CLOSE_FAILED';
+
     public const REGISTRATION_NOT_FOUND = 'REGISTRATION_NOT_FOUND';
 
     public const REGISTRATION_NOT_OWNED = 'REGISTRATION_NOT_OWNED';
@@ -102,6 +118,14 @@ final class ErrorHandler
         self::TOURNAMENT_FULL => 'Désolé, ce tournoi est complet.',
         self::TOURNAMENT_REGISTRATION_UNAVAILABLE => 'Les inscriptions sont temporairement indisponibles. Réessaie plus tard.',
         self::TOURNAMENT_REGISTRATION_FAILED => 'L’inscription n’a pas pu être enregistrée. Réessaie plus tard.',
+        self::TOURNAMENT_ORGANIZER_CANNOT_REGISTER => 'L’organisateur ne peut pas s’inscrire à son propre tournoi.',
+        self::TOURNAMENT_CLOSE_FORBIDDEN => 'Seul l’organisateur du tournoi peut le clôturer.',
+        self::TOURNAMENT_ALREADY_CLOSED => 'Ce tournoi est déjà clôturé.',
+        self::TOURNAMENT_CLOSE_INVALID_RESULT => 'Choisis un résultat valide : terminé ou annulé.',
+        self::TOURNAMENT_CLOSE_WINNER_REQUIRED => 'Choisis un gagnant pour un tournoi terminé.',
+        self::TOURNAMENT_CLOSE_WINNER_INVALID => 'Le gagnant doit être un participant inscrit au tournoi.',
+        self::TOURNAMENT_CLOSE_INSUFFICIENT_PARTICIPANTS => 'Il faut au moins deux participants pour terminer un tournoi.',
+        self::TOURNAMENT_CLOSE_FAILED => 'Le tournoi n’a pas pu être clôturé. Réessaie plus tard.',
         self::REGISTRATION_NOT_FOUND => 'Inscription introuvable.',
         self::REGISTRATION_NOT_OWNED => 'Cette inscription ne concerne pas l’un de tes tournois.',
         self::REGISTRATION_ALREADY_DECIDED => 'Cette inscription a déjà été traitée.',

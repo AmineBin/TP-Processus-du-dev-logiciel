@@ -45,7 +45,13 @@
                 @include('partials.registration-status', ['inscription' => $inscription])
             @endif
 
-            @if ($dejaInscrit)
+            @if (!empty($estOrganisateur))
+                <div class="registration-summary">
+                    <h3>Tu es l’organisateur de ce tournoi</h3>
+                    <p>Tu ne peux pas t’inscrire à ton propre tournoi.</p>
+                    <a href="{{ route('tournament.participants', ['id' => $tournoi->id]) }}" class="btn-register">Vue d’ensemble</a>
+                </div>
+            @elseif ($dejaInscrit)
                 <div class="registration-summary">
                     <h3>Ton inscription est enregistrée</h3>
                     <p>Tu es déjà inscrit à ce tournoi.</p>
@@ -55,7 +61,11 @@
             @elseif ($inscriptionsFermees)
                 <p class="registration-notice registration-notice--closed">
                     <span class="registration-notice__label">Inscriptions clôturées</span>
-                    La date limite d’inscription est dépassée{{ $tournoiComplet ? ' (le tournoi est aussi complet).' : '' }}
+                    @if ($tournoiCloture)
+                        Le tournoi est clôturé.
+                    @else
+                        La date limite d’inscription est dépassée{{ $tournoiComplet ? ' (le tournoi est aussi complet).' : '' }}
+                    @endif
                 </p>
             @elseif ($tournoiComplet)
                 <p class="registration-notice registration-notice--full">

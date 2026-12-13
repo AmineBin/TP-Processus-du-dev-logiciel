@@ -138,7 +138,7 @@
                 @if ($inscription)
                     @include('partials.registration-status', ['inscription' => $inscription])
                 @endif
-                @if ($tournoi->registrationDeadlinePassed())
+                @if ($tournoi->isClosed() || $tournoi->registrationDeadlinePassed())
                     <p class="tournament-state-badge tournament-state-badge--closed">Clôturé</p>
                 @elseif ($complet)
                     <p class="tournament-state-badge tournament-state-badge--full">Complet</p>
@@ -158,8 +158,16 @@
                     <p>{{ $tournoi->regles ?? 'Aucun règlement disponible.' }}</p>
                 </div>
 
-                @if ($inscription?->isActive())
+                @if ((int) $tournoi->organisateur_id === (int) auth()->id())
+                    <p class="registration-notice">Tu es l’organisateur de ce tournoi.</p>
+                    <a href="{{ route('tournament.participants', ['id' => $tournoi->id]) }}" class="btn-register">Vue d’ensemble</a>
+                @elseif ($inscription?->isActive())
                     <p class="already-registered">Ton inscription à ce tournoi est déjà enregistrée.</p>
+                @elseif ($tournoi->isClosed())
+                    <p class="registration-notice registration-notice--closed">
+                        <span class="registration-notice__label">Inscriptions clôturées</span>
+                        Le tournoi est clôturé.
+                    </p>
                 @elseif ($tournoi->registrationDeadlinePassed())
                     <p class="registration-notice registration-notice--closed">
                         <span class="registration-notice__label">Inscriptions clôturées</span>
@@ -177,7 +185,7 @@
                 @endif
 
                 {{-- La liste des inscrits reste réservée à l’organisateur du tournoi et aux admins. --}}
-                @if (auth()->user()->isAdmin() || $tournoi->organisateur_id === auth()->id())
+                @if (auth()->user()->isAdmin() && (int) $tournoi->organisateur_id !== (int) auth()->id())
                     <p>
                         <a href="{{ route('tournament.participants', ['id' => $tournoi->id]) }}">Voir les participants</a>
                     </p>

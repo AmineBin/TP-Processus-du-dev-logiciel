@@ -55,7 +55,7 @@ sa relation au rôle ; l’ancien ajout `getAuthPassword()` n’est pas réintro
 | `date_debut` | Obligatoire, date valide. |
 | `date_fin` | Obligatoire, strictement postérieure au début. |
 | `date_limite_inscription` | Obligatoire, antérieure ou égale au début. |
-| `nombre_max_participants` | Obligatoire, entier de 1 à 2 147 483 647, conforme au type SQL signé. |
+| `nombre_max_participants` | Obligatoire, entier de 2 à 2 147 483 647, conforme au type SQL signé. |
 | `categorie_id` | Obligatoire, ID d’une discipline feuille, non racine et sans sous-catégories. |
 | `statut_id` | Obligatoire, ID existant dans `statut_tournoi`. |
 
@@ -66,8 +66,9 @@ est vérifiée, sans imposer ici une nouvelle politique de transition des statut
 **Changement volontaire par rapport à la PR #7 :** fin, clôture et capacité ne sont
 plus facultatives pour les nouveaux tournois. Les lecteurs existants attendent ces
 valeurs ; une capacité `null` entraînait un refus « tournoi complet » dès la première
-inscription. Le schéma reste compatible avec les anciennes lignes nullables :
-cette correction ne les modifie pas.
+inscription. La capacité minimale est de deux personnes, pour empêcher la création
+d’un tournoi à un seul joueur. Le schéma reste compatible avec les anciennes lignes
+nullables : cette correction ne les modifie pas.
 
 Les catégories racines ou intermédiaires sont exclues **du formulaire et de la
 validation serveur**. Un tournoi créé dans une discipline apparaît ainsi dans sa
