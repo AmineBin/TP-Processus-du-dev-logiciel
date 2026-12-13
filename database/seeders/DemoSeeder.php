@@ -5,6 +5,8 @@ namespace Database\Seeders;
 use App\Models\OrganizerRequest;
 use App\Models\RegistrationStatus;
 use App\Models\Role;
+use App\Models\Tournament;
+use App\Services\RankingService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use LogicException;
@@ -38,6 +40,7 @@ class DemoSeeder extends DatabaseSeeder
             ]);
             $tournaments = $this->seedTournaments($categories, $organizerId);
             $this->seedRegistrations($users, $tournaments);
+            $this->seedResults($users, $tournaments);
             $this->seedInactiveAccount();
             $this->seedOrganizerRequests($organizerRoleId);
         });
@@ -367,6 +370,14 @@ class DemoSeeder extends DatabaseSeeder
                 'Démo — Coupe rétro terminée', 'Combat', -14, -17, 16, 'TERMINE',
                 'Une compétition rétro déjà terminée, conservée pour comparer l’affichage des événements passés et à venir.',
             ],
+            'fps_finished' => [
+                'Démo — Ligue FPS d’automne', 'FPS', -21, -24, 16, 'TERMINE',
+                'La ligue d’automne est terminée : son classement alimente les points de la catégorie jeux vidéo.',
+            ],
+            'tennis_finished' => [
+                'Démo — Open tennis d’automne', 'Tennis', -10, -13, 16, 'TERMINE',
+                'Tournoi de tennis terminé, dont les résultats comptent pour le classement de la catégorie sports.',
+            ],
         ];
     }
 
@@ -387,6 +398,11 @@ class DemoSeeder extends DatabaseSeeder
             'tennis_closed' => [5, 6],
             'fps_demo' => [7, 8],
             'chess' => [0],
+            // Tournois terminés : la Coupe rétro reste sans résultats, à saisir par l’organisateur.
+            'poker_finished' => range(1, 6),
+            'combat_finished' => range(2, 7),
+            'fps_finished' => range(1, 8),
+            'tennis_finished' => range(3, 8),
         ];
 
         foreach ($scenarios as $key => $participants) {
@@ -414,6 +430,31 @@ class DemoSeeder extends DatabaseSeeder
                 'date_inscription' => now()->subDays($days),
                 'statut_id' => $statuses[$code],
             ]);
+        }
+    }
+
+    /**
+     * Résultats des tournois terminés, rejouables : RankingService remplace les rangs existants.
+     * Chaque liste donne l’ordre d’arrivée par index de participant.
+     *
+     * @param  array<int, int>  $users
+     * @param  array<string, int>  $tournaments
+     */
+    private function seedResults(array $users, array $tournaments): void
+    {
+        $finishOrders = [
+            'poker_finished' => [3, 0, 5, 1, 6, 2, 4],
+            'fps_finished' => [2, 7, 1, 5, 8, 3, 6, 4],
+            'tennis_finished' => [6, 3, 8, 4, 7, 5],
+        ];
+
+        foreach ($finishOrders as $key => $order) {
+            $ranks = [];
+            foreach ($order as $position => $participant) {
+                $ranks[$users[$participant]] = $position + 1;
+            }
+
+            app(RankingService::class)->recordResults(Tournament::query()->findOrFail($tournaments[$key]), $ranks);
         }
     }
 }

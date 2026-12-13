@@ -144,6 +144,6 @@ class DemoSeederAdminPanelTest extends TestCase
 
         $this->assertDatabaseCount('demande_inscription', 7);
         $this->assertSame(5, OrganizerRequest::forOrganizers()->pending()->count());
-        $this->assertDatabaseCount('inscription', 23);
+        $this->assertDatabaseCount('inscription', 49);
     }
 }

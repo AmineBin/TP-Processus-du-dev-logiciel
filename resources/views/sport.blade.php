@@ -120,6 +120,11 @@
                 @if ($inscription)
                     @include('partials.registration-status', ['inscription' => $inscription])
                 @endif
+                @if ($tournoi->registrationDeadlinePassed())
+                    <p class="tournament-state-badge tournament-state-badge--closed">Clôturé</p>
+                @elseif ($complet)
+                    <p class="tournament-state-badge tournament-state-badge--full">Complet</p>
+                @endif
                 <h3>{{ $tournoi->nom }}</h3>
                 <p class="description">{{ $tournoi->description ?? 'Aucune description disponible.' }}</p>
                 <h4>Informations du tournoi</h4>
@@ -138,9 +143,15 @@
                 @if ($inscription?->isActive())
                     <p class="already-registered">Ton inscription à ce tournoi est déjà enregistrée.</p>
                 @elseif ($tournoi->registrationDeadlinePassed())
-                    <p class="registration-notice">Les inscriptions à ce tournoi sont closes.</p>
+                    <p class="registration-notice registration-notice--closed">
+                        <span class="registration-notice__label">Inscriptions clôturées</span>
+                        La date limite d’inscription est dépassée.
+                    </p>
                 @elseif ($complet)
-                    <p class="registration-notice">Ce tournoi est complet.</p>
+                    <p class="registration-notice registration-notice--full">
+                        <span class="registration-notice__label">Tournoi complet</span>
+                        Toutes les places ont été prises ({{ $tournoi->active_registrations_count }}/{{ $tournoi->nombre_max_participants }}).
+                    </p>
                 @elseif ($inscription && !$inscription->isCancelled())
                     <p class="registration-notice">Ce statut ne permet pas une nouvelle inscription.</p>
                 @else
@@ -151,6 +162,7 @@
                 @if (auth()->user()->isAdmin() || $tournoi->organisateur_id === auth()->id())
                     <p>
                         <a href="{{ route('tournament.participants', ['id' => $tournoi->id]) }}">Voir les participants</a>
+                        · <a href="{{ route('tournament.results', ['id' => $tournoi->id]) }}">Résultats</a>
                     </p>
                 @endif
             </div>

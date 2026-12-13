@@ -41,7 +41,7 @@
 
     <section class="leaderboard-section" aria-labelledby="leaderboard-title">
         <h2 id="leaderboard-title">Meilleurs joueurs</h2>
-        <p class="leaderboard-intro">Classement de démonstration par catégorie de tournoi.</p>
+        <p class="leaderboard-intro">Classement dynamique basé sur les points des joueurs.</p>
 
         <div class="leaderboard-category-bar">
             <form method="GET" action="{{ route('leaderboard') }}" class="leaderboard-category-form" id="leaderboard-category-form">

@@ -8,6 +8,7 @@ use App\Http\Controllers\OrganizerRegistrationController;
 use App\Http\Controllers\OrganizerRequestController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\TournamentController;
+use App\Http\Controllers\TournamentResultController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -78,6 +79,11 @@ Route::middleware('active')->group(function (): void {
             ->whereNumber('id')->name('tournament.participants');
         Route::post('/tournoi/{id}/participants/{registrationId}/retirer', [TournamentController::class, 'removeParticipant'])
             ->whereNumber('id')->whereNumber('registrationId')->name('tournament.participants.remove');
+        // Résultats : même contrôle organisateur/admin que la liste des inscrits.
+        Route::get('/tournoi/{id}/resultats', [TournamentResultController::class, 'edit'])
+            ->whereNumber('id')->name('tournament.results');
+        Route::post('/tournoi/{id}/resultats', [TournamentResultController::class, 'store'])
+            ->whereNumber('id')->name('tournament.results.store');
 
         // Le panel est une page admin : 'auth' seul laisserait entrer n’importe quel compte connecté.
         Route::middleware('admin')->group(function (): void {

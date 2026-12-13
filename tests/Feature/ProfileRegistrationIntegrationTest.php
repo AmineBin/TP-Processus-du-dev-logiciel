@@ -187,7 +187,7 @@ class ProfileRegistrationIntegrationTest extends TestCase
         $this->actingAs($this->other)->postJson($this->registrationUrl())->assertConflict()
             ->assertJsonPath('code', ErrorHandler::TOURNAMENT_FULL);
         $this->assertSame(RegistrationStatus::CANCELLED, $cancelled->fresh()->status->code);
-        $this->get($this->registrationUrl())->assertOk()->assertSee('ce tournoi est complet')
+        $this->get($this->registrationUrl())->assertOk()->assertSee('Tournoi complet')
             ->assertDontSee('Renouveler mon inscription');
     }
 

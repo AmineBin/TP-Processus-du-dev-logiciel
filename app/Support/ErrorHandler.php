@@ -53,6 +53,8 @@ final class ErrorHandler
 
     public const TOURNAMENT_FORBIDDEN = 'TOURNAMENT_FORBIDDEN';
 
+    public const TOURNAMENT_NOT_STARTED = 'TOURNAMENT_NOT_STARTED';
+
     public const TOURNAMENT_CREATION_FAILED = 'TOURNAMENT_CREATION_FAILED';
 
     public const TOURNAMENT_ALREADY_REGISTERED = 'TOURNAMENT_ALREADY_REGISTERED';
@@ -99,6 +101,7 @@ final class ErrorHandler
         self::ORGANIZER_REQUEST_FAILED => 'La demande n’a pas pu être enregistrée ou traitée. Réessaie plus tard.',
         self::ORGANIZER_REQUEST_RATE_LIMITED => 'Trop de demandes. Réessaie dans une minute.',
         self::TOURNAMENT_FORBIDDEN => 'Seuls les organisateurs peuvent créer un tournoi.',
+        self::TOURNAMENT_NOT_STARTED => 'Les résultats se saisissent une fois le tournoi commencé.',
         self::TOURNAMENT_CREATION_FAILED => 'Le tournoi n’a pas pu être enregistré. Réessaie plus tard.',
         self::TOURNAMENT_ALREADY_REGISTERED => 'Tu es déjà inscrit à ce tournoi.',
         self::TOURNAMENT_REGISTRATION_CLOSED => 'La date limite d’inscription est dépassée.',

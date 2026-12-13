@@ -31,8 +31,8 @@ class DemoSeederTest extends TestCase
         $this->assertDatabaseCount('statut_tournoi', 3);
         $this->assertDatabaseCount('categorie', 13);
         $this->assertDatabaseCount('utilisateur', 14);
-        $this->assertDatabaseCount('tournoi', 15);
-        $this->assertDatabaseCount('inscription', 23);
+        $this->assertDatabaseCount('tournoi', 17);
+        $this->assertDatabaseCount('inscription', 49);
         $this->assertDatabaseCount('demande_inscription', 7);
         $this->assertSame(3, DB::table('categorie')->whereNull('categorie_parent_id')->count());
         $this->assertSame(5, DB::table('demande_inscription')->where('statut', 'EN_ATTENTE')->count());
@@ -115,11 +115,11 @@ class DemoSeederTest extends TestCase
         $this->seed(DemoSeeder::class);
 
         $this->assertDatabaseHas('utilisateur', ['email' => 'demo.visiteur@example.test', 'role_id' => 42]);
-        $this->assertSame(21, DB::table('inscription')->where('statut_id', 52)->count());
+        $this->assertSame(47, DB::table('inscription')->where('statut_id', 52)->count());
         $this->assertSame(1, DB::table('inscription')->where('statut_id', 51)->count());
         $this->assertSame(12, DB::table('tournoi')->where('statut_id', 71)->count());
         $this->assertSame(1, DB::table('tournoi')->where('statut_id', 72)->count());
-        $this->assertSame(2, DB::table('tournoi')->where('statut_id', 73)->count());
+        $this->assertSame(4, DB::table('tournoi')->where('statut_id', 73)->count());
     }
 
     public function test_demo_frontend_shows_all_categories_and_the_empty_state(): void
@@ -165,10 +165,10 @@ class DemoSeederTest extends TestCase
             $this->post($url)->assertRedirect($url)->assertSessionHas('error', $message);
         }
 
-        $this->assertDatabaseCount('inscription', 23);
+        $this->assertDatabaseCount('inscription', 49);
         $openId = DB::table('tournoi')->where('nom', 'Tournoi FPS de démonstration')->value('id');
         $this->post('/tournoi/'.$openId.'/inscription')->assertRedirect()->assertSessionHas('success');
-        $this->assertDatabaseCount('inscription', 24);
+        $this->assertDatabaseCount('inscription', 50);
     }
 
     public function test_demo_queue_is_visible_in_the_admin_panel_only_for_admins(): void

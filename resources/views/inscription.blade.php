@@ -41,9 +41,15 @@
                     <a href="{{ route('profil') }}" class="btn-register">Voir mon profil</a>
                 </div>
             @elseif ($inscriptionsFermees)
-                <p class="registration-notice">La date limite d’inscription est dépassée.</p>
+                <p class="registration-notice registration-notice--closed">
+                    <span class="registration-notice__label">Inscriptions clôturées</span>
+                    La date limite d’inscription est dépassée{{ $tournoiComplet ? ' (le tournoi est aussi complet).' : '.' }}
+                </p>
             @elseif ($tournoiComplet)
-                <p class="registration-notice">Désolé, ce tournoi est complet.</p>
+                <p class="registration-notice registration-notice--full">
+                    <span class="registration-notice__label">Tournoi complet</span>
+                    Toutes les places ont été prises ({{ $tournoi->active_registrations_count }}/{{ $tournoi->nombre_max_participants }}).
+                </p>
             @elseif ($inscription && !$inscription->isCancelled())
                 <p class="registration-notice">Ce statut ne permet pas une nouvelle inscription.</p>
             @else
