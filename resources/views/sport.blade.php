@@ -109,62 +109,52 @@
     <h2>Tournois disponibles</h2>
     {{-- total() et non count() : avec la pagination, count() ne décrirait que la page. --}}
     <p class="filters-result">{{ $tournois->total() }} tournoi(s) trouvé(s){{ $filtresActifs > 0 ? ' avec ces filtres' : '' }}.</p>
+    <div class="tournament-grid">
     @forelse ($tournois as $tournoi)
         @php
             $inscription = $inscriptions->get($tournoi->id);
             $complet = $tournoi->nombre_max_participants !== null && $tournoi->active_registrations_count >= $tournoi->nombre_max_participants;
+            $detail = route('tournament.registration', ['id' => $tournoi->id]);
         @endphp
-        <article class="tournament-card">
-            <div class="tournament-banner">{{ strtoupper($tournoi->nom) }}</div>
+        {{-- Carte résumée : le règlement et les infos pratiques sont sur la page du tournoi. --}}
+        <article class="tournament-card tournament-card--compact">
+            <div class="tournament-banner">{{ $tournoi->category?->nom ?? 'Tournoi' }}</div>
             <div class="tournament-content">
-                @if ($inscription)
-                    @include('partials.registration-status', ['inscription' => $inscription])
-                @endif
-                @if ($tournoi->registrationDeadlinePassed())
-                    <p class="tournament-state-badge tournament-state-badge--closed">Clôturé</p>
-                @elseif ($complet)
-                    <p class="tournament-state-badge tournament-state-badge--full">Complet</p>
-                @endif
-                <h3>{{ $tournoi->nom }}</h3>
-                <p class="description">{{ $tournoi->description ?? 'Aucune description disponible.' }}</p>
-                <h4>Informations du tournoi</h4>
-                <ul class="tournament-info">
-                    <li><strong>Discipline :</strong> {{ $tournoi->category?->nom ?? 'Non renseignée' }}</li>
-                    <li><strong>Date de début :</strong> {{ $tournoi->date_debut->format('d/m/Y à H:i') }}</li>
-                    <li><strong>Date de fin :</strong> {{ $tournoi->date_fin?->format('d/m/Y à H:i') ?? 'Non définie' }}</li>
-                    <li><strong>Date limite d'inscription :</strong> {{ $tournoi->date_limite_inscription?->format('d/m/Y à H:i') ?? 'Au début du tournoi' }}</li>
-                    <li><strong>Participants :</strong> {{ $tournoi->active_registrations_count }} / {{ $tournoi->nombre_max_participants ?? 'Non limité' }}</li>
-                </ul>
-                <div class="eligibility">
-                    <h4>Règlement du tournoi</h4>
-                    <p>{{ $tournoi->regles ?? 'Aucun règlement disponible.' }}</p>
+                <div class="tournament-badges">
+                    @if ($inscription)
+                        @include('partials.registration-status', ['inscription' => $inscription])
+                    @endif
+                    @if ($tournoi->registrationDeadlinePassed())
+                        <p class="tournament-state-badge tournament-state-badge--closed">Clôturé</p>
+                    @elseif ($complet)
+                        <p class="tournament-state-badge tournament-state-badge--full">Complet</p>
+                    @endif
                 </div>
+                <h3><a href="{{ $detail }}">{{ $tournoi->nom }}</a></h3>
+                <p class="description">{{ $tournoi->description ?? 'Aucune description disponible.' }}</p>
+                <ul class="tournament-info">
+                    <li><strong>Début :</strong> {{ $tournoi->date_debut->format('d/m/Y à H:i') }}</li>
+                    <li><strong>Inscriptions jusqu’au :</strong> {{ $tournoi->date_limite_inscription?->format('d/m/Y') ?? 'début du tournoi' }}</li>
+                    <li><strong>Places :</strong> {{ $tournoi->active_registrations_count }} / {{ $tournoi->nombre_max_participants ?? '∞' }}</li>
+                </ul>
 
-                @if ($inscription?->isActive())
-                    <p class="already-registered">Ton inscription à ce tournoi est déjà enregistrée.</p>
-                @elseif ($tournoi->registrationDeadlinePassed())
-                    <p class="registration-notice registration-notice--closed">
-                        <span class="registration-notice__label">Inscriptions clôturées</span>
-                        La date limite d’inscription est dépassée.
-                    </p>
-                @elseif ($complet)
-                    <p class="registration-notice registration-notice--full">
-                        <span class="registration-notice__label">Tournoi complet</span>
-                        Toutes les places ont été prises ({{ $tournoi->active_registrations_count }}/{{ $tournoi->nombre_max_participants }}).
-                    </p>
-                @elseif ($inscription && !$inscription->isCancelled())
-                    <p class="registration-notice">Ce statut ne permet pas une nouvelle inscription.</p>
-                @else
-                    <a href="{{ route('tournament.registration', ['id' => $tournoi->id]) }}" class="btn-register">{{ $inscription?->isCancelled() ? 'Se réinscrire au tournoi' : "S'inscrire au tournoi" }}</a>
-                @endif
+                <div class="tournament-actions">
+                    @if ($inscription?->isActive())
+                        <a href="{{ $detail }}" class="btn-secondary">Voir mon inscription</a>
+                    @elseif ($tournoi->registrationDeadlinePassed() || $complet || ($inscription && ! $inscription->isCancelled()))
+                        <a href="{{ $detail }}" class="btn-secondary">Voir le tournoi</a>
+                    @else
+                        <a href="{{ $detail }}" class="btn-register">{{ $inscription?->isCancelled() ? 'Se réinscrire au tournoi' : "S'inscrire au tournoi" }}</a>
+                    @endif
 
-                {{-- La liste des inscrits reste réservée à l’organisateur du tournoi et aux admins. --}}
-                @if (auth()->user()->isAdmin() || $tournoi->organisateur_id === auth()->id())
-                    <p>
-                        <a href="{{ route('tournament.participants', ['id' => $tournoi->id]) }}">Voir les participants</a>
-                        · <a href="{{ route('tournament.results', ['id' => $tournoi->id]) }}">Résultats</a>
-                    </p>
-                @endif
+                    {{-- La liste des inscrits reste réservée à l’organisateur du tournoi et aux admins. --}}
+                    @if (auth()->user()->isAdmin() || $tournoi->organisateur_id === auth()->id())
+                        <p class="tournament-owner-links">
+                            <a href="{{ route('tournament.participants', ['id' => $tournoi->id]) }}">Participants</a>
+                            · <a href="{{ route('tournament.results', ['id' => $tournoi->id]) }}">Résultats</a>
+                        </p>
+                    @endif
+                </div>
             </div>
         </article>
     @empty
@@ -178,6 +168,7 @@
             @endif
         </div>
     @endforelse
+    </div>
 
     {{ $tournois->links() }}
 @endsection
