@@ -111,7 +111,6 @@ Commandes courantes :
 docker compose up -d --wait             # Redémarrer le projet déjà installé
 docker compose logs -f app              # Consulter les logs
 docker compose exec app php artisan test
-sh tests/smoke-http.sh                  # Vérifier les pages et CSS via HTTP avec curl
 docker compose down                    # Arrêter sans supprimer les données
 ```
 
