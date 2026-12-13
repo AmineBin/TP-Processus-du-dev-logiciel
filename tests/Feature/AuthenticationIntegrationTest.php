@@ -65,7 +65,7 @@ class AuthenticationIntegrationTest extends TestCase
         Auth::forgetGuards();
 
         $this->get('/home')->assertOk()->assertSee('Jeux vidéo')->assertSee('FPS');
-        $this->get('/sport/fps')->assertOk()->assertSee('Tournoi FPS de démonstration');
+        $this->get('/sport/fps')->assertOk()->assertSee('Tournoi FPS du vendredi soir');
         $this->get('/')->assertRedirect('/home');
         $this->get('/login')->assertRedirect('/home');
     }

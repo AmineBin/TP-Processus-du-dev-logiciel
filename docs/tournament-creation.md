@@ -128,7 +128,7 @@ Pour disposer aussi du compte organisateur sur une base de développement :
 php artisan db:seed --class=DemoSeeder
 ```
 
-Se connecter avec `organisateur@example.com` / `password`, puis utiliser le lien
+Se connecter avec `julien.mercier@example.test` / `password`, puis utiliser le lien
 sur `/home`. Le compte n’est créé que si son adresse n’existe pas. Son mot de passe,
 son rôle et son état actif ne sont jamais réinitialisés lors d’une réexécution.
 Si le compte a été personnalisé, conserver ses identifiants actuels.

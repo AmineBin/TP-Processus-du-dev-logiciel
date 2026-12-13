@@ -38,10 +38,10 @@ class DemoSeederTest extends TestCase
         $this->assertSame(5, DB::table('demande_inscription')->where('statut', 'EN_ATTENTE')->count());
         $this->assertSame(1, DB::table('demande_inscription')->where('statut', 'APPROUVEE')->count());
         $this->assertSame(1, DB::table('demande_inscription')->where('statut', 'REFUSEE')->count());
-        $this->assertDatabaseHas('utilisateur', ['email' => 'demo.inactif@example.test', 'est_actif' => false]);
+        $this->assertDatabaseHas('utilisateur', ['email' => 'maxime.roux@example.test', 'est_actif' => false]);
         $this->assertTrue(Hash::check(
             'DemoTournois2026!',
-            User::where('email', 'demo.visiteur@example.test')->firstOrFail()->mot_de_passe_hash,
+            User::where('email', 'alexandre.morel@example.test')->firstOrFail()->mot_de_passe_hash,
         ));
 
         foreach (DB::table('utilisateur')->get() as $user) {
@@ -61,7 +61,7 @@ class DemoSeederTest extends TestCase
 
         $passwordHash = Hash::make('my-existing-password');
         $adminRole = DB::table('role_utilisateur')->where('code', 'ADMIN')->value('id');
-        DB::table('utilisateur')->whereIn('email', ['test@example.com', 'demo.visiteur@example.test', 'organisateur@example.com'])->update([
+        DB::table('utilisateur')->whereIn('email', ['test@example.com', 'alexandre.morel@example.test', 'julien.mercier@example.test'])->update([
             'mot_de_passe_hash' => $passwordHash,
             'est_actif' => false,
             'role_id' => $adminRole,
@@ -85,7 +85,7 @@ class DemoSeederTest extends TestCase
             $this->assertSame($ids[$table], $query->pluck('id')->all(), $table);
         }
 
-        foreach (['test@example.com', 'demo.visiteur@example.test', 'organisateur@example.com'] as $email) {
+        foreach (['test@example.com', 'alexandre.morel@example.test', 'julien.mercier@example.test'] as $email) {
             $user = User::where('email', $email)->firstOrFail();
             $this->assertSame($passwordHash, $user->mot_de_passe_hash);
             $this->assertFalse($user->est_actif);
@@ -114,7 +114,7 @@ class DemoSeederTest extends TestCase
 
         $this->seed(DemoSeeder::class);
 
-        $this->assertDatabaseHas('utilisateur', ['email' => 'demo.visiteur@example.test', 'role_id' => 42]);
+        $this->assertDatabaseHas('utilisateur', ['email' => 'alexandre.morel@example.test', 'role_id' => 42]);
         $this->assertSame(47, DB::table('inscription')->where('statut_id', 52)->count());
         $this->assertSame(1, DB::table('inscription')->where('statut_id', 51)->count());
         $this->assertSame(12, DB::table('tournoi')->where('statut_id', 71)->count());
@@ -125,19 +125,19 @@ class DemoSeederTest extends TestCase
     public function test_demo_frontend_shows_all_categories_and_the_empty_state(): void
     {
         $this->seed(DemoSeeder::class);
-        $this->actingAs(User::where('email', 'demo.visiteur@example.test')->firstOrFail());
+        $this->actingAs(User::where('email', 'alexandre.morel@example.test')->firstOrFail());
 
         $this->get('/home')->assertOk()->assertSee('Jeux vidéo')->assertSee('Sports')->assertSee('Jeux de table');
         $pages = [
-            'fps' => 'Démo — Nuit Valorant',
-            'combat' => 'Démo — Coupe Street Fighter',
-            'speedrun' => 'Démo — Défi Speedrun Mario',
-            'football' => 'Démo — Coupe de football du campus',
-            'basketball' => 'Démo — Open basket 3 contre 3',
-            'tennis' => 'Démo — Open tennis inscriptions closes',
-            'natation' => 'Démo — Relais natation',
-            'echecs' => 'Démo — Open blitz échecs',
-            'poker' => 'Démo — Soirée poker découverte',
+            'fps' => 'Nuit Valorant du BDE',
+            'combat' => 'Coupe Street Fighter 6',
+            'speedrun' => 'Défi speedrun Super Mario 64',
+            'football' => 'Coupe de football inter-promos',
+            'basketball' => 'Open basket 3x3 du campus',
+            'tennis' => 'Open de tennis d’hiver',
+            'natation' => 'Relais natation 4x50 m',
+            'echecs' => 'Open blitz d’Avignon',
+            'poker' => 'Soirée poker découverte',
         ];
 
         foreach ($pages as $slug => $title) {
@@ -150,12 +150,12 @@ class DemoSeederTest extends TestCase
     public function test_demo_registration_scenarios_match_the_actual_controllers(): void
     {
         $this->seed(DemoSeeder::class);
-        $this->actingAs(User::where('email', 'demo.visiteur@example.test')->firstOrFail());
+        $this->actingAs(User::where('email', 'alexandre.morel@example.test')->firstOrFail());
 
         $scenarios = [
-            'Démo — Football découverte complet' => 'Désolé, ce tournoi est complet.',
-            'Démo — Open tennis inscriptions closes' => 'La date limite d’inscription est dépassée.',
-            'Démo — Open blitz échecs' => 'Tu es déjà inscrit à ce tournoi.',
+            'Five découverte du jeudi' => 'Désolé, ce tournoi est complet.',
+            'Open de tennis d’hiver' => 'La date limite d’inscription est dépassée.',
+            'Open blitz d’Avignon' => 'Tu es déjà inscrit à ce tournoi.',
         ];
 
         foreach ($scenarios as $name => $message) {
@@ -166,7 +166,7 @@ class DemoSeederTest extends TestCase
         }
 
         $this->assertDatabaseCount('inscription', 49);
-        $openId = DB::table('tournoi')->where('nom', 'Tournoi FPS de démonstration')->value('id');
+        $openId = DB::table('tournoi')->where('nom', 'Tournoi FPS du vendredi soir')->value('id');
         $this->post('/tournoi/'.$openId.'/inscription')->assertRedirect()->assertSessionHas('success');
         $this->assertDatabaseCount('inscription', 50);
     }
@@ -175,28 +175,28 @@ class DemoSeederTest extends TestCase
     {
         $this->seed(DemoSeeder::class);
 
-        $this->actingAs(User::where('email', 'demo.visiteur@example.test')->firstOrFail());
+        $this->actingAs(User::where('email', 'alexandre.morel@example.test')->firstOrFail());
         // Un compte non administrateur est renvoyé vers l’accueil avec un message d’erreur.
         $this->get('/admin-panel')->assertRedirect()->assertSessionHas('error');
 
         $this->actingAs(User::where('email', 'admin@example.com')->firstOrFail());
         $this->get('/admin-panel')->assertOk()
-            ->assertSee('orga.candidat01@example.test')
-            ->assertSee('orga.incomplet@example.test');
+            ->assertSee('yasmine.bouhadi@example.test')
+            ->assertSee('paul.henry@example.test');
         $this->get('/admin-panel?status=REFUSEE')->assertOk()->assertSee('Dossier incomplet', false);
-        $this->get('/admin-panel?status=APPROUVEE')->assertOk()->assertSee('orga.approuve@example.test');
+        $this->get('/admin-panel?status=APPROUVEE')->assertOk()->assertSee('nadia.lefevre@example.test');
     }
 
     public function test_demo_profile_shows_the_three_registration_badges(): void
     {
         $this->seed(DemoSeeder::class);
-        $this->actingAs(User::where('email', 'demo.visiteur@example.test')->firstOrFail());
+        $this->actingAs(User::where('email', 'alexandre.morel@example.test')->firstOrFail());
 
         $this->get('/profil')->assertOk()
-            ->assertSee('Démo — Open blitz échecs')
-            ->assertSee('Démo — Masters échecs')
-            ->assertSee('Démo — Open basket 3 contre 3')
-            ->assertSee('Démo — Finale poker terminée');
+            ->assertSee('Open blitz d’Avignon')
+            ->assertSee('Masters d’échecs rapides')
+            ->assertSee('Open basket 3x3 du campus')
+            ->assertSee('Finale poker de novembre');
     }
 
     public function test_demo_seeder_refuses_production_before_writing_data(): void

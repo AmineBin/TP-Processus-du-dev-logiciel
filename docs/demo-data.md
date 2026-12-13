@@ -25,8 +25,8 @@ Sur <http://localhost:8000/login>, un compte par rôle :
 
 | Rôle | Adresse | Mot de passe | Écrans couverts |
 | --- | --- | --- | --- |
-| Utilisateur | `demo.visiteur@example.test` | `DemoTournois2026!` | `/home`, `/sport/{discipline}`, inscription et `/profil` |
-| Organisateur | `organisateur@example.com` | `password` | `/tournament` et les tournois dont il est l’organisateur |
+| Utilisateur | `alexandre.morel@example.test` | `DemoTournois2026!` | `/home`, `/sport/{discipline}`, inscription et `/profil` |
+| Organisateur | `julien.mercier@example.test` | `password` | `/tournament` et les tournois dont il est l’organisateur |
 | Administrateur | `admin@example.com` | `password` | `/admin-panel` et l’API `admin/organizer-requests` |
 
 Pour créer des tournois, le lien « Créer un tournoi » apparaît sur l’accueil du
@@ -34,12 +34,12 @@ compte organisateur. Voir [le contrat de création](tournament-creation.md). Le 
 « Valider les organisateurs » n’apparaît que pour l’administrateur ; un compte
 simplement connecté est renvoyé vers l’accueil avec une erreur.
 
-Huit autres participants sont disponibles : `demo.joueur01@example.test` à
-`demo.joueur08@example.test`, avec le même mot de passe initial. Un second compte
-organisateur, `orga.approuve@example.test`, provient d’une demande approuvée et ne
+Huit autres participants sont disponibles : `camille.dupont@example.test` à
+`sarah.laurent@example.test`, avec le même mot de passe initial. Un second compte
+organisateur, `nadia.lefevre@example.test`, provient d’une demande approuvée et ne
 possède aucun tournoi : il sert à voir l’état initial du rôle.
 
-`demo.inactif@example.test` est créé avec `est_actif` à faux : la connexion et toute
+`maxime.roux@example.test` est créé avec `est_actif` à faux : la connexion et toute
 requête de session renvoient le refus `AUTH_INACTIVE`.
 
 Le jeu minimal conserve également `test@example.com` et `admin@example.com`, avec
@@ -88,17 +88,17 @@ par la base : ne pas supposer qu’un tournoi a un ID fixe.
 
 | Tournoi | Scénario attendu |
 | --- | --- |
-| Tournoi FPS de démonstration | Inscription ouverte : 2 participants pour 32 places. |
-| Démo — Nuit Valorant | Autre tournoi ouvert, avec 3 participants pour 16 places. |
-| Démo — Football découverte complet | 8 participants pour 8 places : la liste affiche « complet » sans proposer d’inscription. Un POST direct est également refusé. |
-| Démo — Open tennis inscriptions closes | Tournoi futur, mais date limite dépassée : la liste et le détail expliquent la clôture ; le POST reste refusé. |
-| Démo — Open blitz échecs | Le compte de visite est déjà inscrit : la fiche affiche le message correspondant. |
-| Démo — Masters échecs | Tournoi dans deux jours, clôture demain. |
-| Démo — Arena Counter-Strike | Tournoi en cours, avec clôture passée. |
-| Démo — Finale poker terminée | Tournoi terminé et classé : ses points apparaissent dans `/leaderboard`. |
-| Démo — Coupe rétro terminée | Tournoi terminé **sans résultats** : connecté en organisateur, ouvrir « Résultats » et classer les 6 participants. |
-| Démo — Ligue FPS d’automne | Tournoi terminé et classé (jeux vidéo). |
-| Démo — Open tennis d’automne | Tournoi terminé et classé (sports). |
+| Tournoi FPS du vendredi soir | Inscription ouverte : 2 participants pour 32 places. |
+| Nuit Valorant du BDE | Autre tournoi ouvert, avec 3 participants pour 16 places. |
+| Five découverte du jeudi | 8 participants pour 8 places : la liste affiche « complet » sans proposer d’inscription. Un POST direct est également refusé. |
+| Open de tennis d’hiver | Tournoi futur, mais date limite dépassée : la liste et le détail expliquent la clôture ; le POST reste refusé. |
+| Open blitz d’Avignon | Le compte de visite est déjà inscrit : la fiche affiche le message correspondant. |
+| Masters d’échecs rapides | Tournoi dans deux jours, clôture demain. |
+| Arena Counter-Strike 2 | Tournoi en cours, avec clôture passée. |
+| Finale poker de novembre | Tournoi terminé et classé : ses points apparaissent dans `/leaderboard`. |
+| Coupe rétro Tekken 3 | Tournoi terminé **sans résultats** : connecté en organisateur, ouvrir « Résultats » et classer les 6 participants. |
+| Ligue Valorant d’automne | Tournoi terminé et classé (jeux vidéo). |
+| Open de tennis d’automne | Tournoi terminé et classé (sports). |
 
 Les autres tournois servent à varier les textes, les règlements, les dates et les
 capacités visibles sur les cartes. Le poker utilise uniquement des jetons fictifs,
@@ -126,13 +126,13 @@ l’historique ; les mêmes données sont lisibles en JSON sur
 
 | Demande | Statut | Scénario attendu |
 | --- | --- | --- |
-| `orga.candidat01@example.test` | En attente | Dossier complet : l’approbation crée le compte organisateur, le refus demande un motif. |
-| `orga.candidat02@example.test` | En attente | Deuxième dossier complet, déposé plus tôt : vérifie l’ordre de la file. |
-| `orga.candidat03@example.test` | En attente | Troisième dossier complet, utile pour tester deux traitements de suite. |
-| `orga.incomplet@example.test` | En attente | Sans date de naissance ni téléphone : l’approbation est refusée (`ORGANIZER_REQUEST_INCOMPLETE`), le refus motivé reste possible. |
-| `demo.joueur01@example.test` | En attente | L’adresse appartient déjà à un compte : l’approbation renvoie `ORGANIZER_REQUEST_ACCOUNT_CONFLICT`. |
-| `orga.approuve@example.test` | Approuvée | Historique d’une demande traitée, avec l’administrateur et le compte créé. |
-| `orga.refuse@example.test` | Refusée | Historique d’un refus, avec son motif affiché et aucun compte créé. |
+| `yasmine.bouhadi@example.test` | En attente | Dossier complet : l’approbation crée le compte organisateur, le refus demande un motif. |
+| `thomas.girard@example.test` | En attente | Deuxième dossier complet, déposé plus tôt : vérifie l’ordre de la file. |
+| `elena.rossi@example.test` | En attente | Troisième dossier complet, utile pour tester deux traitements de suite. |
+| `paul.henry@example.test` | En attente | Sans date de naissance ni téléphone : l’approbation est refusée (`ORGANIZER_REQUEST_INCOMPLETE`), le refus motivé reste possible. |
+| `camille.dupont@example.test` | En attente | L’adresse appartient déjà à un compte : l’approbation renvoie `ORGANIZER_REQUEST_ACCOUNT_CONFLICT`. |
+| `nadia.lefevre@example.test` | Approuvée | Historique d’une demande traitée, avec l’administrateur et le compte créé. |
+| `marc.garnier@example.test` | Refusée | Historique d’un refus, avec son motif affiché et aucun compte créé. |
 
 Une demande déjà traitée ne peut plus l’être une seconde fois : rejouer
 l’approbation renvoie `ORGANIZER_REQUEST_ALREADY_PROCESSED`. Les demandes traitées
@@ -147,7 +147,7 @@ public reste testable sans compte sur `POST /organizer-requests`.
 - Les catégories sont réutilisées ; les nouvelles disciplines sont rattachées à leur racine.
 - Les comptes sont créés uniquement si leur adresse manque. Si un autre compte
   possède déjà le pseudo prévu, le nouveau compte reçoit un suffixe `_demo_N`.
-- Les tournois préfixés `Démo —` et le tournoi FPS minimal sont actualisés par nom :
+- Les tournois de démonstration et le tournoi FPS minimal sont actualisés par nom :
   leurs dates sont recalculées relativement au moment du seed. Réserver ces noms
   aux fixtures, car leurs données seront remplacées lors d’une réexécution.
 - Les inscriptions existantes ne sont pas modifiées ; seules les paires
