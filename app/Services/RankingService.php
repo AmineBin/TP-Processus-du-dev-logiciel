@@ -5,99 +5,74 @@ namespace App\Services;
 use App\Models\GeneralRanking;
 use App\Models\Tournament;
 use App\Models\TournamentRanking;
-use App\Models\User;
+use App\Models\TournamentStatus;
 use Illuminate\Support\Facades\DB;
-use InvalidArgumentException;
 
-/** Applique les règles de points de classement (victoire/défaite). */
+/** Convertit les rangs d’un tournoi en points et tient le classement général à jour. */
 class RankingService
 {
-    public const BASE_POINTS = 0;
+    public const FIRST_PLACE_POINTS = 1000;
 
-    public const WIN_POINTS = 200;
+    public const SECOND_PLACE_POINTS = 700;
 
-    public const LOSS_POINTS = 150;
+    public const THIRD_PLACE_POINTS = 500;
 
-    public const RESULT_WIN = 'VICTOIRE';
+    public const TOP_HALF_POINTS = 250;
 
-    public const RESULT_LOSS = 'DEFAITE';
+    public const PARTICIPATION_POINTS = 100;
 
-    /** Garantit qu'un utilisateur possède une ligne de classement général (base 0). */
-    public function ensureGeneralRanking(User $user): GeneralRanking
+    public const FINISHED_STATUS = 'TERMINE';
+
+    /** Barème : podium, puis moitié haute du classement, puis participation. */
+    public static function pointsFor(int $rank, int $participants): int
     {
-        $ranking = GeneralRanking::query()->find($user->id);
-
-        if ($ranking !== null) {
-            return $ranking;
-        }
-
-        return GeneralRanking::query()->create([
-            'utilisateur_id' => $user->id,
-            'score' => self::BASE_POINTS,
-        ]);
-    }
-
-    /** Enregistre une victoire : +200 pts (général et tournoi si fourni). */
-    public function recordWin(User $user, ?Tournament $tournament = null): GeneralRanking
-    {
-        return $this->applyResult($user, self::RESULT_WIN, $tournament);
-    }
-
-    /** Enregistre une défaite : -150 pts (général et tournoi si fourni), sans passer sous 0. */
-    public function recordLoss(User $user, ?Tournament $tournament = null): GeneralRanking
-    {
-        return $this->applyResult($user, self::RESULT_LOSS, $tournament);
+        return match (true) {
+            $rank === 1 => self::FIRST_PLACE_POINTS,
+            $rank === 2 => self::SECOND_PLACE_POINTS,
+            $rank === 3 => self::THIRD_PLACE_POINTS,
+            $rank <= intdiv($participants + 1, 2) => self::TOP_HALF_POINTS,
+            default => self::PARTICIPATION_POINTS,
+        };
     }
 
     /**
-     * Applique le résultat d'un tournoi au classement.
-     * Le score ne descend jamais en dessous de 0.
+     * Remplace les résultats du tournoi, le clôture et recalcule le total des joueurs concernés.
+     * Réenregistrer des résultats corrige les points au lieu de les additionner.
+     *
+     * @param  array<int, int>  $ranks  Rang de chaque joueur, indexé par son ID.
      */
-    public function applyResult(User $user, string $result, ?Tournament $tournament = null): GeneralRanking
+    public function recordResults(Tournament $tournament, array $ranks): void
     {
-        $delta = match ($result) {
-            self::RESULT_WIN => self::WIN_POINTS,
-            self::RESULT_LOSS => -self::LOSS_POINTS,
-            default => throw new InvalidArgumentException("Résultat de classement invalide: {$result}"),
-        };
+        DB::transaction(function () use ($tournament, $ranks): void {
+            $previousPlayers = TournamentRanking::query()
+                ->where('tournoi_id', $tournament->id)->pluck('utilisateur_id')->all();
 
-        return DB::transaction(function () use ($user, $tournament, $delta): GeneralRanking {
-            $general = $this->ensureGeneralRanking($user);
-            $general->score = max(0, $general->score + $delta);
-            $general->save();
+            TournamentRanking::query()->where('tournoi_id', $tournament->id)->delete();
 
-            if ($tournament !== null) {
-                $this->applyTournamentDelta($user, $tournament, $delta);
+            foreach ($ranks as $userId => $rank) {
+                TournamentRanking::query()->create([
+                    'tournoi_id' => $tournament->id,
+                    'utilisateur_id' => $userId,
+                    'rang' => $rank,
+                    'score' => self::pointsFor($rank, count($ranks)),
+                ]);
             }
 
-            return $general;
+            $tournament->statut_id = TournamentStatus::query()->where('code', self::FINISHED_STATUS)->value('id');
+            $tournament->save();
+
+            $this->syncGeneralRanking([...$previousPlayers, ...array_keys($ranks)]);
         });
     }
 
-    /** Met à jour le score par tournoi (créé à 0 si absent). */
-    private function applyTournamentDelta(User $user, Tournament $tournament, int $delta): void
+    /** @param  list<int>  $userIds */
+    private function syncGeneralRanking(array $userIds): void
     {
-        $existing = TournamentRanking::query()
-            ->where('tournoi_id', $tournament->id)
-            ->where('utilisateur_id', $user->id)
-            ->first();
-
-        $currentScore = $existing?->score ?? 0;
-        $newScore = max(0, $currentScore + $delta);
-
-        if ($existing === null) {
-            TournamentRanking::query()->create([
-                'tournoi_id' => $tournament->id,
-                'utilisateur_id' => $user->id,
-                'score' => $newScore,
-            ]);
-
-            return;
+        foreach (array_unique($userIds) as $userId) {
+            GeneralRanking::query()->updateOrCreate(
+                ['utilisateur_id' => $userId],
+                ['score' => (int) TournamentRanking::query()->where('utilisateur_id', $userId)->sum('score')],
+            );
         }
-
-        TournamentRanking::query()
-            ->where('tournoi_id', $tournament->id)
-            ->where('utilisateur_id', $user->id)
-            ->update(['score' => $newScore]);
     }
 }

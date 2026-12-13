@@ -16,7 +16,7 @@ class TournamentRanking extends Model
 
     protected $primaryKey = null;
 
-    protected $fillable = ['tournoi_id', 'utilisateur_id', 'score'];
+    protected $fillable = ['tournoi_id', 'utilisateur_id', 'rang', 'score'];
 
     /** @return array<string, string> */
     protected function casts(): array
@@ -24,6 +24,7 @@ class TournamentRanking extends Model
         return [
             'tournoi_id' => 'integer',
             'utilisateur_id' => 'integer',
+            'rang' => 'integer',
             'score' => 'integer',
         ];
     }

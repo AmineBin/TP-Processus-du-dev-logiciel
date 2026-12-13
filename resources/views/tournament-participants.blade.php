@@ -9,6 +9,7 @@
     <section class="admin-card" aria-labelledby="participants-title">
         <div class="admin-card-header">
             <h2 id="participants-title">Inscrits</h2>
+            <p><a href="{{ route('tournament.results', ['id' => $tournoi->id]) }}">Saisir les résultats du tournoi →</a></p>
             <p>
                 {{ $actifs }} place{{ $actifs > 1 ? 's' : '' }} occupée{{ $actifs > 1 ? 's' : '' }}
                 sur {{ $tournoi->nombre_max_participants ?? 'un nombre non limité' }}

@@ -162,6 +162,7 @@
                 @if (auth()->user()->isAdmin() || $tournoi->organisateur_id === auth()->id())
                     <p>
                         <a href="{{ route('tournament.participants', ['id' => $tournoi->id]) }}">Voir les participants</a>
+                        · <a href="{{ route('tournament.results', ['id' => $tournoi->id]) }}">Résultats</a>
                     </p>
                 @endif
             </div>
