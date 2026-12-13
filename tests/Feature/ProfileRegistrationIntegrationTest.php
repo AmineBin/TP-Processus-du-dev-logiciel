@@ -33,7 +33,9 @@ class ProfileRegistrationIntegrationTest extends TestCase
         Artisan::call('migrate', ['--force' => true]);
         $this->seed(DatabaseSeeder::class);
         $this->player = User::where('email', 'test@example.com')->firstOrFail();
-        $this->other = User::where('email', 'admin@example.com')->firstOrFail();
+        // Second joueur : l’admin organise le tournoi de base et ne peut donc pas s’y inscrire.
+        $this->other = $this->player->replicate();
+        $this->other->forceFill(['email' => 'second.joueur@example.test', 'nom_utilisateur' => 'second_joueur'])->save();
         $this->tournament = Tournament::firstOrFail();
     }
 

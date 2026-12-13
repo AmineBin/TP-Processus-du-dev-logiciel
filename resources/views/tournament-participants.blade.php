@@ -9,7 +9,9 @@
     <section class="admin-card" aria-labelledby="participants-title">
         <div class="admin-card-header">
             <h2 id="participants-title">Inscrits</h2>
-            <p><a href="{{ route('tournament.results', ['id' => $tournoi->id]) }}">Saisir les résultats du tournoi →</a></p>
+            @unless ($tournoi->isCancelled())
+                <p><a href="{{ route('tournament.results', ['id' => $tournoi->id]) }}">{{ $gagnant ? 'Corriger les résultats du tournoi →' : 'Saisir les résultats du tournoi →' }}</a></p>
+            @endunless
             <p>
                 {{ $actifs }} place{{ $actifs > 1 ? 's' : '' }} occupée{{ $actifs > 1 ? 's' : '' }}
                 sur {{ $tournoi->nombre_max_participants ?? 'un nombre non limité' }}
@@ -17,6 +19,25 @@
                     ({{ max(0, $tournoi->nombre_max_participants - $actifs) }} restante(s))
                 @endif
             </p>
+            @if ($tournoi->isCancelled())
+                <p class="registration-notice registration-notice--closed">Ce tournoi a été annulé.</p>
+            @elseif ($gagnant)
+                <p class="registration-notice">
+                    Tournoi terminé. Gagnant : <strong>{{ $gagnant->prenom }} {{ $gagnant->nom }}</strong> ({{ $gagnant->nom_utilisateur }}).
+                </p>
+            @endif
+
+            @unless ($tournoi->isClosed())
+                {{-- Terminer = classer les participants (page Résultats) ; annuler ne donne aucun point. --}}
+                <div class="tournament-close-actions">
+                    <a class="btn btn-primary" href="{{ route('tournament.results', ['id' => $tournoi->id]) }}">Terminer et désigner le gagnant</a>
+                    <form method="POST" action="{{ route('tournament.cancel', ['id' => $tournoi->id]) }}"
+                          onsubmit="return confirm('Annuler ce tournoi ? Cette action est définitive.');">
+                        @csrf
+                        <button type="submit" class="btn btn-danger">Annuler le tournoi</button>
+                    </form>
+                </div>
+            @endunless
 
             <nav class="admin-filters" aria-label="Filtrer par statut">
                 <a class="admin-filter {{ $statut === null ? 'is-active' : '' }}"
@@ -57,7 +78,7 @@
                             </div>
                         </div>
 
-                        @if ($inscription->isActive())
+                        @if (! $tournoi->isClosed() && $inscription->isActive())
                             <div class="request-actions" aria-label="Actions pour {{ $inscription->user->nom_utilisateur }}">
                                 {{-- Retirer annule l'inscription : la place est rendue, la trace conservée. --}}
                                 <form method="POST"

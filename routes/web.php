@@ -77,6 +77,8 @@ Route::middleware('active')->group(function (): void {
         // car un administrateur n’a pas le rôle ORGANISATEUR exigé par le middleware.
         Route::get('/tournoi/{id}/participants', [TournamentController::class, 'participants'])
             ->whereNumber('id')->name('tournament.participants');
+        Route::post('/tournoi/{id}/annuler', [TournamentController::class, 'cancel'])
+            ->whereNumber('id')->name('tournament.cancel');
         Route::post('/tournoi/{id}/participants/{registrationId}/retirer', [TournamentController::class, 'removeParticipant'])
             ->whereNumber('id')->whereNumber('registrationId')->name('tournament.participants.remove');
         // Résultats : même contrôle organisateur/admin que la liste des inscrits.

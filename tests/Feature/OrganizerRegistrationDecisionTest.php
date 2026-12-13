@@ -223,7 +223,7 @@ class OrganizerRegistrationDecisionTest extends TestCase
             'date_limite_inscription' => now()->addDays(10),
             'nombre_max_participants' => 8,
             'categorie_id' => DB::table('categorie')->whereNotNull('categorie_parent_id')->value('id'),
-            'statut_id' => DB::table('statut_tournoi')->value('id'),
+            'statut_id' => DB::table('statut_tournoi')->where('code', 'A_VENIR')->value('id'),
         ]);
         $tournament->organizer()->associate($organizer);
         $tournament->save();

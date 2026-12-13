@@ -131,6 +131,8 @@ class TournamentCreationTest extends TestCase
         $this->actingAs($this->organizer)->get('/tournament')->assertOk()
             ->assertSee(route('tournaments.store'), false)
             ->assertSee('css/tournament.css')
+            ->assertSee('name="nombre_max_participants"', false)
+            ->assertSee('min="2"', false)
             ->assertViewHas('categories', function ($categories) use ($fpsId, $nestedId): bool {
                 return ! $categories->contains('id', $fpsId)
                     && $categories->contains('id', $nestedId)
@@ -220,6 +222,7 @@ class TournamentCreationTest extends TestCase
             'clôture absente' => ['date_limite_inscription', null],
             'capacité absente' => ['nombre_max_participants', null],
             'capacité zéro' => ['nombre_max_participants', 0],
+            'capacité inférieure au minimum' => ['nombre_max_participants', 1],
             'capacité négative' => ['nombre_max_participants', -2],
             'capacité décimale' => ['nombre_max_participants', 1.5],
             'capacité texte' => ['nombre_max_participants', 'beaucoup'],

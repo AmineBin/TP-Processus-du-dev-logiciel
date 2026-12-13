@@ -28,7 +28,7 @@ class DemoSeederTest extends TestCase
 
         $this->assertDatabaseCount('role_utilisateur', 3);
         $this->assertDatabaseCount('statut_inscription', 3);
-        $this->assertDatabaseCount('statut_tournoi', 3);
+        $this->assertDatabaseCount('statut_tournoi', 4);
         $this->assertDatabaseCount('categorie', 13);
         $this->assertDatabaseCount('utilisateur', 14);
         $this->assertDatabaseCount('tournoi', 17);

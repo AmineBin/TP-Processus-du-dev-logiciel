@@ -77,4 +77,21 @@ class Tournament extends Model
     {
         return $this->belongsTo(Category::class, 'categorie_id');
     }
+
+    /** @return BelongsTo<TournamentStatus, $this> Statut métier du tournoi. */
+    public function status(): BelongsTo
+    {
+        return $this->belongsTo(TournamentStatus::class, 'statut_id');
+    }
+
+    /** Un tournoi terminé ou annulé n’accepte plus d’inscriptions ni de retrait de participant. */
+    public function isClosed(): bool
+    {
+        return in_array($this->status?->code, [TournamentStatus::TERMINE, TournamentStatus::ANNULE], true);
+    }
+
+    public function isCancelled(): bool
+    {
+        return $this->status?->code === TournamentStatus::ANNULE;
+    }
 }

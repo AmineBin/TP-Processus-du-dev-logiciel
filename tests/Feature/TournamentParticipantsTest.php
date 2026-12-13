@@ -6,6 +6,7 @@ use App\Models\RegistrationStatus;
 use App\Models\Role;
 use App\Models\Tournament;
 use App\Models\TournamentRegistration;
+use App\Models\TournamentStatus;
 use App\Models\User;
 use App\Support\ErrorHandler;
 use Database\Seeders\DatabaseSeeder;
@@ -56,6 +57,81 @@ class TournamentParticipantsTest extends TestCase
             ->assertSee($this->player->email)
             ->assertSee($this->player->nom_utilisateur)
             ->assertSee(RegistrationStatus::CONFIRMED);
+    }
+
+    public function test_the_organizer_cannot_register_for_their_tournament(): void
+    {
+        $this->actingAs($this->organizer)->get(route('tournament.registration', ['id' => $this->tournament->id]))
+            ->assertOk()->assertSee('Vue d’ensemble')->assertDontSee('Confirmer mon inscription');
+
+        $this->postJson(route('tournament.registration.store', ['id' => $this->tournament->id]))
+            ->assertForbidden()->assertJsonPath('code', ErrorHandler::TOURNAMENT_ORGANIZER_CANNOT_REGISTER);
+
+        $this->assertDatabaseMissing('inscription', [
+            'tournoi_id' => $this->tournament->id,
+            'utilisateur_id' => $this->organizer->id,
+        ]);
+    }
+
+    public function test_the_organizer_can_cancel_without_changing_points(): void
+    {
+        $this->registration($this->player, RegistrationStatus::CONFIRMED);
+        DB::table('classement_general')->insert(['utilisateur_id' => $this->player->id, 'score' => 500]);
+        $route = route('tournament.cancel', ['id' => $this->tournament->id]);
+
+        $this->actingAs($this->organizer)->post($route)
+            ->assertRedirect($this->url())->assertSessionHas('success', 'Tournoi annulé.');
+
+        $this->assertSame(TournamentStatus::ANNULE, $this->tournament->refresh()->status->code);
+        $this->assertSame(500, DB::table('classement_general')->where('utilisateur_id', $this->player->id)->value('score'));
+
+        // Une seconde annulation est refusée, et plus personne ne peut s’inscrire.
+        $this->post($route)->assertRedirect($this->url())
+            ->assertSessionHas('error_code', ErrorHandler::TOURNAMENT_ALREADY_CLOSED);
+        $this->actingAs($this->otherOrganizer)
+            ->postJson(route('tournament.registration.store', ['id' => $this->tournament->id]))
+            ->assertConflict()->assertJsonPath('code', ErrorHandler::TOURNAMENT_REGISTRATION_CLOSED);
+    }
+
+    public function test_an_admin_can_cancel_but_another_organizer_cannot(): void
+    {
+        $route = route('tournament.cancel', ['id' => $this->tournament->id]);
+
+        $this->actingAs($this->otherOrganizer)->post($route)
+            ->assertRedirect($this->url())->assertSessionHas('error_code', ErrorHandler::TOURNAMENT_CLOSE_FORBIDDEN);
+        $this->assertFalse($this->tournament->refresh()->isClosed());
+
+        $this->actingAs($this->admin)->post($route)->assertSessionHas('success', 'Tournoi annulé.');
+        $this->assertTrue($this->tournament->refresh()->isCancelled());
+    }
+
+    public function test_results_cannot_be_recorded_for_a_cancelled_tournament(): void
+    {
+        $this->registration($this->player, RegistrationStatus::CONFIRMED);
+        $this->tournament->forceFill(['date_debut' => now()->subDay(), 'date_fin' => now()->subHours(20)])->save();
+        $this->actingAs($this->organizer)->post(route('tournament.cancel', ['id' => $this->tournament->id]));
+
+        $this->post(route('tournament.results.store', ['id' => $this->tournament->id]), [
+            'ranks' => [$this->player->id => 1],
+        ])->assertSessionHas('error_code', ErrorHandler::TOURNAMENT_ALREADY_CLOSED);
+        $this->assertSame(0, DB::table('classement_tournoi')->where('tournoi_id', $this->tournament->id)->count());
+    }
+
+    public function test_the_roster_offers_finish_and_cancel_then_shows_the_winner(): void
+    {
+        $this->actingAs($this->organizer)->get($this->url())->assertOk()
+            ->assertSee('Terminer et désigner le gagnant')->assertSee('Annuler le tournoi');
+
+        $this->registration($this->player, RegistrationStatus::CONFIRMED);
+        $this->registration($this->admin, RegistrationStatus::CONFIRMED);
+        $this->tournament->forceFill(['date_debut' => now()->subDay(), 'date_fin' => now()->subHours(20)])->save();
+        $this->post(route('tournament.results.store', ['id' => $this->tournament->id]), [
+            'ranks' => [$this->player->id => 1, $this->admin->id => 2],
+        ]);
+
+        $this->get($this->url())->assertOk()
+            ->assertSee('Gagnant')->assertSee($this->player->nom_utilisateur)
+            ->assertDontSee('Annuler le tournoi');
     }
 
     public function test_an_admin_sees_any_roster(): void
@@ -226,11 +302,11 @@ class TournamentParticipantsTest extends TestCase
 
         $html = $this->actingAs($this->organizer)->get($this->url())->assertOk()->getContent();
 
-        // Le total inclut la déconnexion de la navigation : on vise l'action d'exclusion.
+        // Le total inclut la déconnexion et l’annulation du tournoi : on vise l'action d'exclusion.
         $this->assertStringContainsString('action="'.route('tournament.participants.remove', [
             'id' => $this->tournament->id, 'registrationId' => $registration->id,
         ]).'"', $html);
-        $this->assertSame(2, substr_count($html, 'name="_token"'));
+        $this->assertSame(3, substr_count($html, 'name="_token"'));
         $this->assertStringContainsString(csrf_token(), $html);
     }
 
@@ -263,7 +339,7 @@ class TournamentParticipantsTest extends TestCase
             'date_limite_inscription' => now()->addDays(10),
             'nombre_max_participants' => 8,
             'categorie_id' => DB::table('categorie')->whereNotNull('categorie_parent_id')->value('id'),
-            'statut_id' => DB::table('statut_tournoi')->value('id'),
+            'statut_id' => DB::table('statut_tournoi')->where('code', 'A_VENIR')->value('id'),
         ]);
         $tournament->organizer()->associate($organizer);
         $tournament->save();

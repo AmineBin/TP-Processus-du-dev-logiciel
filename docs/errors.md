@@ -34,10 +34,14 @@ Les statuts de la table concernent le JSON, pas les redirections HTML.
 | `TOURNAMENT_FORBIDDEN` | 403 | Seuls les organisateurs peuvent créer un tournoi. Retour à l’accueil en HTML. |
 | `TOURNAMENT_CREATION_FAILED` | 503 | Le tournoi n’a pas pu être enregistré. Réessaie plus tard. Retour au formulaire avec anciennes saisies en HTML. |
 | `TOURNAMENT_ALREADY_REGISTERED` | 409 | Tu es déjà inscrit à ce tournoi. Participation en attente ou confirmée. |
-| `TOURNAMENT_REGISTRATION_CLOSED` | 409 | La date limite d’inscription est dépassée. |
+| `TOURNAMENT_REGISTRATION_CLOSED` | 409 | La date limite est dépassée ou le tournoi a été clôturé. |
 | `TOURNAMENT_FULL` | 409 | Désolé, ce tournoi est complet. Seules les participations actives réservent une place. |
 | `TOURNAMENT_REGISTRATION_UNAVAILABLE` | 503 | Les inscriptions sont temporairement indisponibles. Réessaie plus tard. Référentiel absent ou état non réactivable. |
 | `TOURNAMENT_REGISTRATION_FAILED` | 503 | L’inscription n’a pas pu être enregistrée. Réessaie plus tard. Transaction annulée, détail SQL journalisé. |
+| `TOURNAMENT_ORGANIZER_CANNOT_REGISTER` | 403 | L’organisateur ne peut pas s’inscrire à son propre tournoi. |
+| `TOURNAMENT_CLOSE_FORBIDDEN` | 403 | Seul l’organisateur du tournoi ou un admin peut l’annuler. |
+| `TOURNAMENT_ALREADY_CLOSED` | 409 | Ce tournoi est déjà clôturé. |
+| `TOURNAMENT_CLOSE_FAILED` | 503 | Le tournoi n’a pas pu être annulé. Réessaie plus tard. |
 | `ADMIN_REQUIRED` | 403 | Cette action est réservée aux administrateurs. |
 | `ORGANIZER_REQUEST_NOT_FOUND` | 404 | Demande introuvable. |
 | `ORGANIZER_REQUEST_CONFLICT` | 409 | Une demande en attente utilise déjà cette adresse e-mail ou ce pseudo. |

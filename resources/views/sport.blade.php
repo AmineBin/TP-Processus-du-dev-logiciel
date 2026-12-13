@@ -124,7 +124,9 @@
                     @if ($inscription)
                         @include('partials.registration-status', ['inscription' => $inscription])
                     @endif
-                    @if ($tournoi->registrationDeadlinePassed())
+                    @if ($tournoi->isCancelled())
+                        <p class="tournament-state-badge tournament-state-badge--closed">Annulé</p>
+                    @elseif ($tournoi->isClosed() || $tournoi->registrationDeadlinePassed())
                         <p class="tournament-state-badge tournament-state-badge--closed">Clôturé</p>
                     @elseif ($complet)
                         <p class="tournament-state-badge tournament-state-badge--full">Complet</p>
@@ -141,7 +143,7 @@
                 <div class="tournament-actions">
                     @if ($inscription?->isActive())
                         <a href="{{ $detail }}" class="btn-secondary">Voir mon inscription</a>
-                    @elseif ($tournoi->registrationDeadlinePassed() || $complet || ($inscription && ! $inscription->isCancelled()))
+                    @elseif ((int) $tournoi->organisateur_id === (int) auth()->id() || $tournoi->isClosed() || $tournoi->registrationDeadlinePassed() || $complet || ($inscription && ! $inscription->isCancelled()))
                         <a href="{{ $detail }}" class="btn-secondary">Voir le tournoi</a>
                     @else
                         <a href="{{ $detail }}" class="btn-register">{{ $inscription?->isCancelled() ? 'Se réinscrire au tournoi' : "S'inscrire au tournoi" }}</a>
