@@ -33,8 +33,23 @@ Route::middleware('active')->group(function (): void {
         Route::post('/login', [UserController::class, 'login'])->middleware('throttle:6,1')->name('login.store');
         Route::get('/register', [UserController::class, 'showRegistrationForm'])->name('register');
         Route::post('/register', [UserController::class, 'register'])->name('register.store');
-    });
 
+        // Mot de passe oublié
+        Route::get('/mot-de-passe-oublie', [UserController::class, 'showForgotPasswordForm'])->name('password.request');
+        Route::post('/mot-de-passe-oublie', [UserController::class, 'sendResetLink'])
+            ->middleware('throttle:6,1')->name('password.email');
+        Route::get('/reinitialiser-mot-de-passe/{token}', [UserController::class, 'showResetPasswordForm'])
+            ->name('password.reset');
+        Route::post('/reinitialiser-mot-de-passe', [UserController::class, 'resetPassword'])
+            ->middleware('throttle:6,1')->name('password.update');
+
+        // Nouvel envoi du lien de confirmation
+        Route::post('/email/renvoyer', [UserController::class, 'resendVerification'])
+            ->middleware('throttle:6,1')->name('verification.send');
+    });
+    // Lien de confirmation reçu par e-mail (fonctionne connecté ou non)
+    Route::get('/email/verifier/{id}/{hash}', [UserController::class, 'verifyEmail'])
+        ->middleware(['signed', 'throttle:6,1'])->whereNumber('id')->name('verification.verify');
     Route::middleware('auth')->group(function (): void {
         Route::middleware('organizer')->group(function (): void {
             Route::get('/tournament', [TournamentController::class, 'create'])->name('tournaments.create');

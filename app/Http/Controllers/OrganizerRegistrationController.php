@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Throwable;
 
 /**
  * File des inscriptions des tournois de l’organisateur connecté.
@@ -46,7 +47,15 @@ class OrganizerRegistrationController extends Controller
     /** Confirme la participation du joueur au tournoi de l’organisateur. */
     public function confirm(Request $request, string $id, DecideTournamentRegistration $decide): RedirectResponse
     {
-        return $this->process($request, fn () => $decide->confirm($id, $request->user()), 'Inscription confirmée.');
+        return $this->process($request, function () use ($decide, $id, $request): void {
+            $inscription = $decide->confirm($id, $request->user());
+
+            try {
+                $inscription->envoyerMailValidation();
+            } catch (Throwable $exception) {
+                report($exception); // une panne d’e-mail ne doit pas annuler la validation
+            }
+        }, 'Inscription confirmée.');
     }
 
     /** Refuse la demande : l’inscription est annulée et la place se libère. */

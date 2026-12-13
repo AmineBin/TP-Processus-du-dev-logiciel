@@ -55,6 +55,20 @@
             <label for="regles">Règles <span>(facultatif)</span></label>
             <textarea id="regles" name="regles" rows="3" maxlength="5000" placeholder="Matériel, déroulement, consignes de participation…" aria-invalid="{{ $errors->has('regles') ? 'true' : 'false' }}">{{ old('regles') }}</textarea>
         </div>
+                <div>
+            <label for="lieu">Lieu <span>(facultatif)</span></label>
+            <input type="text" id="lieu" name="lieu" value="{{ old('lieu') }}" maxlength="255" placeholder="Ex. Gymnase du campus, salle B12, en ligne (Discord)…" aria-invalid="{{ $errors->has('lieu') ? 'true' : 'false' }}">
+        </div>
+
+        <div>
+            <label for="lots">Lots à gagner <span>(facultatif)</span></label>
+            <textarea id="lots" name="lots" rows="3" maxlength="2000" placeholder="Ex. 1er : casque gaming, 2e : bon d’achat de 30 €…" aria-invalid="{{ $errors->has('lots') ? 'true' : 'false' }}">{{ old('lots') }}</textarea>
+        </div>
+
+        <div>
+            <label for="materiel">Matériel à apporter <span>(facultatif)</span></label>
+            <textarea id="materiel" name="materiel" rows="3" maxlength="2000" placeholder="Ex. manette, casque, raquette, tenue de sport…" aria-invalid="{{ $errors->has('materiel') ? 'true' : 'false' }}">{{ old('materiel') }}</textarea>
+        </div>
 
         <div>
             <label for="date_debut">Début du tournoi</label>
