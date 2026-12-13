@@ -26,6 +26,20 @@ class MailNotificationTest extends TestCase
         Notification::fake();
     }
 
+    public function test_registration_sends_the_confirmation_link(): void
+    {
+        $this->post(route('register.store'), [
+            'username' => 'nouveau',
+            'email' => 'nouveau@example.test',
+            'phone' => '0600000000',
+            'birth_date' => '2000-01-01',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+        ])->assertRedirect(route('login'));
+
+        Notification::assertSentTo(User::where('email', 'nouveau@example.test')->firstOrFail(), VerifyEmail::class);
+    }
+
     public function test_forgot_password_sends_the_reset_link(): void
     {
         $user = User::where('email', 'test@example.com')->firstOrFail();

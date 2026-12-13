@@ -25,6 +25,8 @@ final class ErrorHandler
 
     public const AUTH_RATE_LIMITED = 'AUTH_RATE_LIMITED';
 
+    public const AUTH_EMAIL_NOT_VERIFIED = 'AUTH_EMAIL_NOT_VERIFIED';
+
     public const VALIDATION_FAILED = 'VALIDATION_FAILED';
 
     public const CSRF_TOKEN_MISMATCH = 'CSRF_TOKEN_MISMATCH';
@@ -83,6 +85,7 @@ final class ErrorHandler
         self::AUTH_REGISTRATION_FAILED => 'Impossible de créer le compte pour le moment. Réessaie plus tard.',
         self::AUTH_ACCOUNT_CONFLICT => 'Un compte utilise déjà cette adresse e-mail ou ce pseudo.',
         self::AUTH_RATE_LIMITED => 'Trop de tentatives de connexion. Réessaie dans une minute.',
+        self::AUTH_EMAIL_NOT_VERIFIED => 'Confirme ton adresse e-mail avant de te connecter : clique sur le lien reçu par e-mail.',
         self::VALIDATION_FAILED => 'Certains champs sont invalides.',
         self::CSRF_TOKEN_MISMATCH => 'La session a expiré. Recharge le formulaire puis réessaie.',
         self::ORGANIZER_REQUEST_NOT_FOUND => 'Demande introuvable.',

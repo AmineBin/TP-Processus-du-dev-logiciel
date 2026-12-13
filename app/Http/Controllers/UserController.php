@@ -50,6 +50,20 @@ class UserController extends Controller
             );
         }
 
+        // Mot de passe correct mais adresse non confirmée : pas de session ouverte.
+        if (! Auth::user()->hasVerifiedEmail()) {
+            Auth::logout();
+
+            return ErrorHandler::respond(
+                $request,
+                ErrorHandler::AUTH_EMAIL_NOT_VERIFIED,
+                403,
+                'login',
+                ['email' => [ErrorHandler::message(ErrorHandler::AUTH_EMAIL_NOT_VERIFIED)]],
+                $request->only('email'),
+            );
+        }
+
         // Empêche la réutilisation d’un identifiant de session connu avant connexion.
         $request->session()->regenerate();
 
@@ -112,11 +126,19 @@ class UserController extends Controller
             return ErrorHandler::respond($request, ErrorHandler::AUTH_REGISTRATION_FAILED, 503, 'register');
         }
 
-        if ($request->expectsJson()) {
-            return response()->json(['message' => 'Compte créé avec succès.'], 201);
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (Throwable $exception) {
+            report($exception); // le compte existe : le lien pourra être renvoyé depuis la connexion
         }
 
-        return redirect()->route('login')->with('success', 'Compte créé avec succès.');
+        $message = 'Compte créé. Clique sur le lien reçu par e-mail pour confirmer ton adresse, puis connecte-toi.';
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message], 201);
+        }
+
+        return redirect()->route('login')->with('success', $message);
     }
 
     /**

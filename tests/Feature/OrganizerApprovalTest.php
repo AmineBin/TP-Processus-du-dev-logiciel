@@ -8,6 +8,8 @@ use App\Exceptions\OrganizerRequestException;
 use App\Models\OrganizerRequest;
 use App\Models\Role;
 use App\Models\User;
+use App\Notifications\OrganizerRequestApproved;
+use App\Notifications\OrganizerRequestRejected;
 use App\Support\ErrorHandler;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Database\QueryException;
@@ -16,6 +18,7 @@ use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -262,6 +265,7 @@ class OrganizerApprovalTest extends TestCase
 
     public function test_approval_copies_the_hash_creates_an_organizer_and_records_the_reviewer(): void
     {
+        Notification::fake();
         $application = $this->application();
         $hash = $application->mot_de_passe_hash;
         $this->actingAs($this->admin)->getJson(self::ADMIN.'/'.$application->id)->assertOk()
@@ -283,21 +287,30 @@ class OrganizerApprovalTest extends TestCase
         $this->assertSame($user->id, $application->utilisateur_cree_id);
         $this->assertSame('', $application->mot_de_passe_hash);
         $this->assertSame($user->id, $response->json('data.created_user_id'));
+        Notification::assertSentTo($user, OrganizerRequestApproved::class);
         $this->getJson(self::ADMIN)->assertJsonCount(0, 'data');
         $this->getJson(self::ADMIN.'?status=APPROUVEE')->assertJsonCount(1, 'data');
 
         $this->postJson('/logout')->assertOk();
+        // Le compte créé doit d’abord confirmer son adresse (lien envoyé à l’approbation).
+        $this->postJson('/login', ['email' => $user->email, 'password' => 'Password123!'])->assertForbidden();
+        $user->markEmailAsVerified();
         $this->postJson('/login', ['email' => $user->email, 'password' => 'Password123!'])->assertOk();
         $this->get('/tournament')->assertOk();
     }
 
     public function test_rejection_creates_no_account_and_allows_a_new_application(): void
     {
+        Notification::fake();
         $this->postJson(self::STORE, $this->payload())->assertCreated();
         $application = OrganizerRequest::firstOrFail();
         $this->actingAs($this->admin)->postJson(self::ADMIN.'/'.$application->id.'/reject', ['reason' => 'Informations à compléter.'])
             ->assertOk()->assertJsonPath('data.status', OrganizerRequest::REJECTED)
             ->assertJsonPath('data.rejection_reason', 'Informations à compléter.');
+        Notification::assertSentOnDemand(
+            OrganizerRequestRejected::class,
+            fn ($notification, $channels, $notifiable) => $notifiable->routes['mail'] === $application->email,
+        );
         $application->refresh();
         $this->assertSame('', $application->mot_de_passe_hash);
         $this->assertSame($this->admin->id, $application->traite_par);
