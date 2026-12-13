@@ -95,7 +95,10 @@ docker compose up -d --wait
 ```
 
 L'application est accessible sur http://localhost:8000 et Adminer sur
-http://localhost:8080. MySQL démarre automatiquement avant les commandes Laravel.
+http://localhost:8080. Les e-mails envoyés par l'application (confirmation,
+réinitialisation du mot de passe, validation d'inscription) sont capturés par
+Mailpit et consultables sur http://localhost:8025 : aucun e-mail ne part réellement.
+MySQL démarre automatiquement avant les commandes Laravel.
 Le code est monté dans le conteneur : les modifications sont visibles sans rebuild.
 Le serveur PHP intégré est réservé au développement local.
 
@@ -131,7 +134,7 @@ Depuis la racine du projet :
 composer install
 cp .env.example .env
 php artisan key:generate
-docker compose up -d mysql adminer
+docker compose up -d mysql adminer mailpit
 php artisan migrate
 php artisan db:seed --class=RoleSeeder
 ```
@@ -192,7 +195,7 @@ Avec PHP sur votre machine, ne lancez que les services de base de données pour
 éviter un conflit sur le port `8000` :
 
 ```bash
-docker compose up -d mysql adminer
+docker compose up -d mysql adminer mailpit
 php artisan serve
 ```
 
