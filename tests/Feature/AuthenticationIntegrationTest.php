@@ -174,7 +174,14 @@ class AuthenticationIntegrationTest extends TestCase
         $this->assertArrayNotHasKey('mot_de_passe_hash', $user->toArray());
         $this->assertGuest();
 
-        $this->get('/login')->assertOk()->assertSee('Compte créé avec succès.');
+        $this->get('/login')->assertOk()->assertSee('Compte créé.');
+        // Adresse non confirmée : la connexion est refusée sans ouvrir de session.
+        $this->post('/login', ['email' => $data['email'], 'password' => $data['password']])
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors(['email' => ErrorHandler::message(ErrorHandler::AUTH_EMAIL_NOT_VERIFIED)]);
+        $this->assertGuest();
+
+        $user->markEmailAsVerified();
         $this->post('/login', ['email' => $data['email'], 'password' => $data['password']])
             ->assertRedirect('/home');
         $this->assertAuthenticatedAs($user);
@@ -366,8 +373,12 @@ class AuthenticationIntegrationTest extends TestCase
     {
         $data = $this->registrationData();
         $this->postJson('/register', $data)->assertCreated()
-            ->assertJsonPath('message', 'Compte créé avec succès.');
+            ->assertJsonPath('message', 'Compte créé. Clique sur le lien reçu par e-mail pour confirmer ton adresse, puis connecte-toi.');
         $this->assertGuest();
+        $this->postJson('/login', ['email' => $data['email'], 'password' => $data['password']])
+            ->assertForbidden()->assertJsonPath('code', ErrorHandler::AUTH_EMAIL_NOT_VERIFIED);
+        $this->assertGuest();
+        User::where('email', $data['email'])->firstOrFail()->markEmailAsVerified();
         $this->postJson('/login', ['email' => $data['email'], 'password' => $data['password']])
             ->assertOk();
         $this->assertAuthenticated();

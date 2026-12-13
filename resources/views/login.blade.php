@@ -41,4 +41,14 @@
             </div>
         </div>
     </form>
+
+    <details class="card form-card" @if ($errors->first('email') === \App\Support\ErrorHandler::message(\App\Support\ErrorHandler::AUTH_EMAIL_NOT_VERIFIED)) open @endif>
+        <summary>Pas reçu l’e-mail de confirmation ?</summary>
+        <form method="POST" action="{{ route('verification.send') }}">
+            @csrf
+            <label for="verification-email">Adresse e-mail</label>
+            <input type="email" id="verification-email" name="email" value="{{ old('email') }}" required>
+            <button type="submit" class="btn">Renvoyer le lien</button>
+        </form>
+    </details>
 @endsection
