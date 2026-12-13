@@ -28,13 +28,13 @@ class DemoSeeder extends DatabaseSeeder
             $users = $this->seedParticipants();
             $organizerRoleId = (int) DB::table('role_utilisateur')->where('code', Role::ORGANIZER_CODE)->value('id');
             // Ce compte à mot de passe public reste dans le seed limité au développement.
-            $organizerId = $this->createUserIfMissing('organisateur@example.com', [
-                'nom_utilisateur' => 'organisateur',
+            $organizerId = $this->createUserIfMissing('julien.mercier@example.test', [
+                'nom_utilisateur' => 'julien_mercier',
                 'mot_de_passe_hash' => Hash::make('password'),
                 'date_naissance' => '1992-03-20',
                 'numero_telephone' => '0611223344',
-                'prenom' => 'Orga',
-                'nom' => 'Tournoi',
+                'prenom' => 'Julien',
+                'nom' => 'Mercier',
                 'est_actif' => true,
                 'role_id' => $organizerRoleId,
             ]);
@@ -49,8 +49,8 @@ class DemoSeeder extends DatabaseSeeder
     /** Compte désactivé après création : vérifie le refus AUTH_INACTIVE sur un compte existant. */
     private function seedInactiveAccount(): void
     {
-        $this->createUserIfMissing('demo.inactif@example.test', [
-            'nom_utilisateur' => 'demo_inactif',
+        $this->createUserIfMissing('maxime.roux@example.test', [
+            'nom_utilisateur' => 'maxime_roux',
             'prenom' => 'Ancien',
             'nom' => 'Compte',
             'mot_de_passe_hash' => Hash::make('DemoTournois2026!'),
@@ -85,8 +85,8 @@ class DemoSeeder extends DatabaseSeeder
         }
 
         // Demande approuvée : le compte organisateur correspondant existe réellement.
-        $approvedUserId = $this->createUserIfMissing('orga.approuve@example.test', [
-            'nom_utilisateur' => 'demo_orga_approuve',
+        $approvedUserId = $this->createUserIfMissing('nadia.lefevre@example.test', [
+            'nom_utilisateur' => 'nadia_lefevre',
             'prenom' => 'Nadia',
             'nom' => 'Lefèvre',
             'mot_de_passe_hash' => $hash,
@@ -95,8 +95,8 @@ class DemoSeeder extends DatabaseSeeder
             'role_id' => $organizerRoleId,
             'est_actif' => true,
         ]);
-        $this->organizerRequestIfMissing('orga.approuve@example.test', [
-            'nom_utilisateur' => 'demo_orga_approuve',
+        $this->organizerRequestIfMissing('nadia.lefevre@example.test', [
+            'nom_utilisateur' => 'nadia_lefevre',
             'prenom' => 'Nadia',
             'nom' => 'Lefèvre',
             'mot_de_passe_hash' => '',
@@ -111,8 +111,8 @@ class DemoSeeder extends DatabaseSeeder
         ]);
 
         // Demande refusée : aucun compte créé, le motif reste visible dans l’historique.
-        $this->organizerRequestIfMissing('orga.refuse@example.test', [
-            'nom_utilisateur' => 'demo_orga_refuse',
+        $this->organizerRequestIfMissing('marc.garnier@example.test', [
+            'nom_utilisateur' => 'marc_garnier',
             'prenom' => 'Marc',
             'nom' => 'Garnier',
             'mot_de_passe_hash' => '',
@@ -132,18 +132,18 @@ class DemoSeeder extends DatabaseSeeder
      * date de naissance, téléphone et ancienneté en jours pour ordonner la file.
      * Les deux dernières servent aux refus métier du panel :
      * date de naissance et téléphone absents (demande incomplète), puis email déjà
-     * utilisé par `demo.joueur01@example.test` (conflit de compte à l’approbation).
+     * utilisé par `camille.dupont@example.test` (conflit de compte à l’approbation).
      *
      * @return list<array{string, string, string, ?string, ?string, ?string, int}>
      */
     private function organizerRequestFixtures(): array
     {
         return [
-            ['orga.candidat01@example.test', 'demo_candidat01', 'Yasmine', 'Bouhadi', '1994-04-12', '0600000081', 1],
-            ['orga.candidat02@example.test', 'demo_candidat02', 'Thomas', 'Girard', '1991-09-30', '0600000082', 3],
-            ['orga.candidat03@example.test', 'demo_candidat03', 'Elena', 'Rossi', '1999-01-22', '0600000083', 5],
-            ['orga.incomplet@example.test', 'demo_incomplet', 'Paul', null, null, null, 6],
-            ['demo.joueur01@example.test', 'demo_conflit', 'Camille', 'Dupont', '2000-01-15', '0600000084', 7],
+            ['yasmine.bouhadi@example.test', 'yasmine_b', 'Yasmine', 'Bouhadi', '1994-04-12', '0600000081', 1],
+            ['thomas.girard@example.test', 'thomas_girard', 'Thomas', 'Girard', '1991-09-30', '0600000082', 3],
+            ['elena.rossi@example.test', 'elena_rossi', 'Elena', 'Rossi', '1999-01-22', '0600000083', 5],
+            ['paul.henry@example.test', 'paul_h', 'Paul', null, null, null, 6],
+            ['camille.dupont@example.test', 'camille_d', 'Camille', 'Dupont', '2000-01-15', '0600000084', 7],
         ];
     }
 
@@ -222,28 +222,28 @@ class DemoSeeder extends DatabaseSeeder
     /** @return array<int, int> Compte de visite en position 0, puis huit participants. */
     private function seedParticipants(): array
     {
+        // Index 0 : compte de visite ; 1 à 8 : joueurs qui remplissent les tournois.
         $profiles = [
-            ['Alex', 'Démo'],
-            ['Camille', 'Dupont'],
-            ['Léa', 'Martin'],
-            ['Hugo', 'Bernard'],
-            ['Inès', 'Petit'],
-            ['Adam', 'Robert'],
-            ['Chloé', 'Moreau'],
-            ['Louis', 'Simon'],
-            ['Sarah', 'Laurent'],
+            ['Alexandre', 'Morel', 'alex_morel', 'alexandre.morel', '2001-05-14'],
+            ['Camille', 'Dupont', 'camille_dupont', 'camille.dupont', '2000-01-15'],
+            ['Léa', 'Martin', 'lea_mrt', 'lea.martin', '2002-09-03'],
+            ['Hugo', 'Bernard', 'hugo_b', 'hugo.bernard', '1999-12-21'],
+            ['Inès', 'Petit', 'ines_petit', 'ines.petit', '2003-02-08'],
+            ['Adam', 'Robert', 'adam_rbt', 'adam.robert', '2000-07-30'],
+            ['Chloé', 'Moreau', 'chloe_moreau', 'chloe.moreau', '2001-11-11'],
+            ['Louis', 'Simon', 'louis_simon', 'louis.simon', '1998-04-26'],
+            ['Sarah', 'Laurent', 'sarah_lrt', 'sarah.laurent', '2002-06-17'],
         ];
         $roleId = (int) DB::table('role_utilisateur')->where('code', Role::USER_CODE)->value('id');
         $users = [];
 
-        foreach ($profiles as $index => [$firstName, $lastName]) {
-            $identifier = $index === 0 ? 'visiteur' : 'joueur'.str_pad((string) $index, 2, '0', STR_PAD_LEFT);
-            $users[$index] = $this->createUserIfMissing('demo.'.$identifier.'@example.test', [
-                'nom_utilisateur' => 'demo_'.$identifier,
+        foreach ($profiles as $index => [$firstName, $lastName, $username, $emailName, $birthDate]) {
+            $users[$index] = $this->createUserIfMissing($emailName.'@example.test', [
+                'nom_utilisateur' => $username,
                 'prenom' => $firstName,
                 'nom' => $lastName,
                 'mot_de_passe_hash' => Hash::make('DemoTournois2026!'),
-                'date_naissance' => '2000-01-15',
+                'date_naissance' => $birthDate,
                 'numero_telephone' => '060000000'.$index,
                 'role_id' => $roleId,
                 'est_actif' => true,
@@ -255,7 +255,7 @@ class DemoSeeder extends DatabaseSeeder
 
     /**
      * Les dates de ces fixtures sont recalculées à chaque exécution.
-     * Les tournois préfixés « Démo — » sont actualisés par nom, sans doublons.
+     * Les tournois du jeu de démonstration sont actualisés par nom, sans doublons.
      *
      * @param  array<string, int>  $categories  IDs des disciplines.
      * @return array<string, int> IDs des tournois de chaque scénario.
@@ -275,7 +275,7 @@ class DemoSeeder extends DatabaseSeeder
             'Poker' => 'Jetons fictifs uniquement, sans argent réel ni frais de participation.',
         ];
         $tournaments = [
-            'fps_demo' => (int) DB::table('tournoi')->where('nom', 'Tournoi FPS de démonstration')->value('id'),
+            'fps_demo' => (int) DB::table('tournoi')->where('nom', 'Tournoi FPS du vendredi soir')->value('id'),
         ];
 
         DB::table('tournoi')->where('id', $tournaments['fps_demo'])->update(['organisateur_id' => $organizerId]);
@@ -315,68 +315,68 @@ class DemoSeeder extends DatabaseSeeder
     {
         return [
             'valorant' => [
-                'Démo — Nuit Valorant', 'FPS', 10, 7, 16, 'A_VENIR',
+                'Nuit Valorant du BDE', 'FPS', 10, 7, 16, 'A_VENIR',
                 'Une soirée tactique sur le campus : forme ton équipe et découvre une compétition accessible à tous.',
             ],
             'cs2' => [
-                'Démo — Arena Counter-Strike', 'FPS', 0, -2, 8, 'EN_COURS',
-                'La compétition est en cours. Les inscriptions sont clôturées et les équipes disputent les phases finales.',
+                'Arena Counter-Strike 2', 'FPS', 0, -2, 8, 'EN_COURS',
+                'Les phases finales se jouent en ce moment en salle informatique B. Les inscriptions sont closes.',
             ],
             'combat' => [
-                'Démo — Coupe Street Fighter', 'Combat', 12, 9, 16, 'A_VENIR',
+                'Coupe Street Fighter 6', 'Combat', 12, 9, 16, 'A_VENIR',
                 'Affronte les joueurs du campus dans une ambiance conviviale. Tous les niveaux sont acceptés.',
             ],
             'speedrun' => [
-                'Démo — Défi Speedrun Mario', 'Speedrun', 18, 15, 24, 'A_VENIR',
+                'Défi speedrun Super Mario 64', 'Speedrun', 18, 15, 24, 'A_VENIR',
                 'Un seul objectif : terminer le parcours le plus vite possible. Des passages de découverte précèdent les essais officiels.',
             ],
             'football' => [
-                'Démo — Coupe de football du campus', 'Football', 14, 10, 32, 'A_VENIR',
-                'Rejoins les équipes étudiantes pour une après-midi de football à cinq. Quatre participants sont déjà inscrits.',
+                'Coupe de football inter-promos', 'Football', 14, 10, 32, 'A_VENIR',
+                'Les promos s’affrontent sur le terrain synthétique : phases de poules le matin, finale à 17 h.',
             ],
             'full' => [
-                'Démo — Football découverte complet', 'Football', 7, 5, 8, 'A_VENIR',
-                'Les huit places sont déjà occupées. Ce tournoi permet de tester le message de refus lorsque la capacité est atteinte.',
+                'Five découverte du jeudi', 'Football', 7, 5, 8, 'A_VENIR',
+                'Matchs de foot à cinq le jeudi midi au city-stade, pour découvrir la compétition sans pression.',
             ],
             'basket' => [
-                'Démo — Open basket 3 contre 3', 'Basketball', 16, 12, 24, 'A_VENIR',
+                'Open basket 3x3 du campus', 'Basketball', 16, 12, 24, 'A_VENIR',
                 'Des rencontres courtes sur le terrain extérieur, des équipes mixtes et une finale en fin de journée.',
             ],
             'tennis_closed' => [
-                'Démo — Open tennis inscriptions closes', 'Tennis', 3, -1, 16, 'A_VENIR',
-                'Le tournoi commence bientôt, mais la date limite est dépassée. Utilise ce scénario pour tester les inscriptions clôturées.',
+                'Open de tennis d’hiver', 'Tennis', 3, -1, 16, 'A_VENIR',
+                'Tableau simple sur les courts couverts du complexe sportif, balles fournies.',
             ],
             'swimming' => [
-                'Démo — Relais natation', 'Natation', 21, 17, 12, 'A_VENIR',
+                'Relais natation 4x50 m', 'Natation', 21, 17, 12, 'A_VENIR',
                 'Une rencontre en piscine autour du relais et du dépassement de soi, avec échauffement collectif et encadrement sur place.',
             ],
             'chess' => [
-                'Démo — Open blitz échecs', 'Échecs', 9, 6, 32, 'A_VENIR',
-                'Le compte de visite est déjà inscrit à ce tournoi : ouvre sa fiche pour voir le message de participation existante.',
+                'Open blitz d’Avignon', 'Échecs', 9, 6, 32, 'A_VENIR',
+                'Parties en 5 minutes plus 3 secondes, au club d’échecs de la ville. Ouvert à tous les classements.',
             ],
             'chess_masters' => [
-                'Démo — Masters échecs', 'Échecs', 2, 1, 8, 'A_VENIR',
+                'Masters d’échecs rapides', 'Échecs', 2, 1, 8, 'A_VENIR',
                 'Dernier jour pour rejoindre cette rencontre en petit comité. Huit places pour des parties rapides et intenses.',
             ],
             'poker' => [
-                'Démo — Soirée poker découverte', 'Poker', 11, 8, 8, 'A_VENIR',
+                'Soirée poker découverte', 'Poker', 11, 8, 8, 'A_VENIR',
                 'Découvre les règles du poker autour de jetons fictifs. Aucun argent réel : la soirée privilégie la stratégie et la convivialité.',
             ],
             'poker_finished' => [
-                'Démo — Finale poker terminée', 'Poker', -7, -10, 8, 'TERMINE',
-                'Exemple de tournoi passé : la finale s’est achevée la semaine dernière. Les inscriptions ne sont plus possibles.',
+                'Finale poker de novembre', 'Poker', -7, -10, 8, 'TERMINE',
+                'La table finale s’est jouée la semaine dernière au foyer étudiant, avec jetons fictifs uniquement.',
             ],
             'combat_finished' => [
-                'Démo — Coupe rétro terminée', 'Combat', -14, -17, 16, 'TERMINE',
-                'Une compétition rétro déjà terminée, conservée pour comparer l’affichage des événements passés et à venir.',
+                'Coupe rétro Tekken 3', 'Combat', -14, -17, 16, 'TERMINE',
+                'Tournoi Tekken 3 sur PlayStation d’origine, en double élimination. Les résultats restent à publier.',
             ],
             'fps_finished' => [
-                'Démo — Ligue FPS d’automne', 'FPS', -21, -24, 16, 'TERMINE',
-                'La ligue d’automne est terminée : son classement alimente les points de la catégorie jeux vidéo.',
+                'Ligue Valorant d’automne', 'FPS', -21, -24, 16, 'TERMINE',
+                'Six semaines de matchs en 5 contre 5 sur Valorant, conclues par une finale en LAN.',
             ],
             'tennis_finished' => [
-                'Démo — Open tennis d’automne', 'Tennis', -10, -13, 16, 'TERMINE',
-                'Tournoi de tennis terminé, dont les résultats comptent pour le classement de la catégorie sports.',
+                'Open de tennis d’automne', 'Tennis', -10, -13, 16, 'TERMINE',
+                'Tableau d’automne disputé sur terre battue, en matchs d’un set.',
             ],
         ];
     }

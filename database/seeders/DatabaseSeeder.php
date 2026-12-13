@@ -118,9 +118,9 @@ class DatabaseSeeder extends Seeder
                 ->value('id');
 
             DB::table('tournoi')->updateOrInsert(
-                ['nom' => 'Tournoi FPS de démonstration'],
+                ['nom' => 'Tournoi FPS du vendredi soir'],
                 [
-                    'description' => 'Tournoi créé avec les données de démonstration.',
+                    'description' => 'Soirée FPS hebdomadaire en salle informatique : équipes de cinq, matchs en BO3.',
                     'regles' => 'Respect et fair-play entre les participants.',
                     'date_debut' => now()->addDays(14),
                     'date_fin' => now()->addDays(14)->addHours(4),

@@ -29,7 +29,7 @@ class TournamentController extends Controller
 {
     /** @var array<string, string> Tris proposés par la page ; aucune colonne ne vient du client. */
     private const TRIS = [
-        'date_asc' => 'Date (les plus proches)',
+        'date_asc' => 'À venir d’abord',
         'date_desc' => 'Date (les plus lointaines)',
         'nom' => 'Nom (A → Z)',
     ];
@@ -138,7 +138,7 @@ class TournamentController extends Controller
         ];
 
         // 2. Toute la catégorie (pour « Mes inscriptions ») + liste filtrée paginée.
-        // Les cartes de tournoi sont hautes : 6 par page évitent un défilement interminable.
+        // Grille de trois colonnes : 9 cartes par page.
         $tousLesTournois = (clone $query)->orderBy('date_debut')->get();
         $tournois = $this->appliquerFiltres(clone $query, $filtres)
             ->paginate(9)->withQueryString();
@@ -204,7 +204,11 @@ class TournamentController extends Controller
         return match ($filtres['tri']) {
             'date_desc' => $query->orderByDesc('tournoi.date_debut'),
             'nom' => $query->orderBy('tournoi.nom'),
-            default => $query->orderBy('tournoi.date_debut'),
+            // À venir et en cours d’abord (du plus proche au plus lointain), puis terminés (du plus récent).
+            default => $query
+                ->orderByRaw('CASE WHEN COALESCE(tournoi.date_fin, tournoi.date_debut) < ? THEN 1 ELSE 0 END', [now()])
+                ->orderByRaw('CASE WHEN COALESCE(tournoi.date_fin, tournoi.date_debut) < ? THEN NULL ELSE tournoi.date_debut END', [now()])
+                ->orderByDesc('tournoi.date_debut'),
         };
     }
 

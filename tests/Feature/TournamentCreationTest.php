@@ -93,7 +93,7 @@ class TournamentCreationTest extends TestCase
     {
         $this->actingAs($this->organizer)->post('/tournament', $this->payload())->assertRedirect();
         $organizerTournament = Tournament::where('nom', 'Coupe du campus')->firstOrFail();
-        $otherTournament = Tournament::where('nom', 'Tournoi FPS de démonstration')->firstOrFail();
+        $otherTournament = Tournament::where('nom', 'Tournoi FPS du vendredi soir')->firstOrFail();
         $player = User::where('email', 'test@example.com')->firstOrFail();
         $admin = User::where('email', 'admin@example.com')->firstOrFail();
         $pendingStatusId = DB::table('statut_inscription')->where('code', 'EN_ATTENTE')->value('id');

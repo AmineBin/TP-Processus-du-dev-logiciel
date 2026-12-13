@@ -43,17 +43,17 @@ class DemoSeederAdminPanelTest extends TestCase
     public function test_the_seeded_history_is_reachable_through_the_status_filter(): void
     {
         $this->actingAs($this->admin)->get(self::PANEL.'?status='.OrganizerRequest::APPROVED)
-            ->assertOk()->assertSee('orga.approuve@example.test')
+            ->assertOk()->assertSee('nadia.lefevre@example.test')
             ->assertSee(OrganizerRequest::APPROVED);
 
         $this->actingAs($this->admin)->get(self::PANEL.'?status='.OrganizerRequest::REJECTED)
-            ->assertOk()->assertSee('orga.refuse@example.test')
+            ->assertOk()->assertSee('marc.garnier@example.test')
             ->assertSee('Dossier incomplet', false);
     }
 
     public function test_the_seeded_approved_request_points_at_a_real_organizer_account(): void
     {
-        $application = OrganizerRequest::where('email', 'orga.approuve@example.test')->firstOrFail();
+        $application = OrganizerRequest::where('email', 'nadia.lefevre@example.test')->firstOrFail();
 
         $this->assertSame(OrganizerRequest::APPROVED, $application->statut);
         $this->assertNotNull($application->utilisateur_cree_id);
@@ -66,17 +66,17 @@ class DemoSeederAdminPanelTest extends TestCase
 
     public function test_the_seeded_rejected_request_created_no_account(): void
     {
-        $application = OrganizerRequest::where('email', 'orga.refuse@example.test')->firstOrFail();
+        $application = OrganizerRequest::where('email', 'marc.garnier@example.test')->firstOrFail();
 
         $this->assertSame(OrganizerRequest::REJECTED, $application->statut);
         $this->assertNull($application->utilisateur_cree_id);
         $this->assertNotNull($application->motif_refus);
-        $this->assertSame(0, User::where('email', 'orga.refuse@example.test')->count());
+        $this->assertSame(0, User::where('email', 'marc.garnier@example.test')->count());
     }
 
     public function test_the_incomplete_fixture_is_refused_by_the_panel(): void
     {
-        $application = OrganizerRequest::where('email', 'orga.incomplet@example.test')->firstOrFail();
+        $application = OrganizerRequest::where('email', 'paul.henry@example.test')->firstOrFail();
         $this->assertNull($application->date_naissance);
         $this->assertNull($application->numero_telephone);
 
@@ -89,8 +89,8 @@ class DemoSeederAdminPanelTest extends TestCase
 
     public function test_the_conflict_fixture_is_refused_without_touching_the_existing_account(): void
     {
-        $application = OrganizerRequest::where('email', 'demo.joueur01@example.test')->firstOrFail();
-        $existing = User::where('email', 'demo.joueur01@example.test')->firstOrFail();
+        $application = OrganizerRequest::where('email', 'camille.dupont@example.test')->firstOrFail();
+        $existing = User::where('email', 'camille.dupont@example.test')->firstOrFail();
         $before = $existing->role_id;
 
         $this->actingAs($this->admin)->post(route('admin.panel.approve', $application->id))
@@ -104,7 +104,7 @@ class DemoSeederAdminPanelTest extends TestCase
 
     public function test_the_three_clean_fixtures_can_actually_be_approved(): void
     {
-        foreach (['orga.candidat01', 'orga.candidat02', 'orga.candidat03'] as $slug) {
+        foreach (['yasmine.bouhadi', 'thomas.girard', 'elena.rossi'] as $slug) {
             $application = OrganizerRequest::where('email', $slug.'@example.test')->firstOrFail();
 
             $this->actingAs($this->admin)->post(route('admin.panel.approve', $application->id))
@@ -118,7 +118,7 @@ class DemoSeederAdminPanelTest extends TestCase
 
     public function test_the_visitor_account_carries_one_registration_of_each_status(): void
     {
-        $visitor = User::where('email', 'demo.visiteur@example.test')->firstOrFail();
+        $visitor = User::where('email', 'alexandre.morel@example.test')->firstOrFail();
         $codes = $visitor->registrations()->with('status')->get()
             ->map(fn ($registration) => $registration->status->code)->sort()->values()->all();
 
@@ -129,8 +129,8 @@ class DemoSeederAdminPanelTest extends TestCase
 
     public function test_the_demo_organizer_has_a_pending_signup_to_decide(): void
     {
-        $organizer = User::where('email', 'organisateur@example.com')->firstOrFail();
-        $visitor = User::where('email', 'demo.visiteur@example.test')->firstOrFail();
+        $organizer = User::where('email', 'julien.mercier@example.test')->firstOrFail();
+        $visitor = User::where('email', 'alexandre.morel@example.test')->firstOrFail();
 
         $this->actingAs($organizer)->get('/organizer/registrations')->assertOk()
             ->assertSee($visitor->email)
