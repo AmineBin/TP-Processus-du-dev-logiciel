@@ -47,7 +47,7 @@
                                 @enderror
                             </div>
                             <div class="request-actions">
-                                <input type="number" min="1" max="{{ $participants->count() }}" required
+                                <input type="number" class="rank-input" min="1" max="{{ $participants->count() }}" required
                                        id="rank-{{ $inscription->utilisateur_id }}"
                                        name="ranks[{{ $inscription->utilisateur_id }}]"
                                        value="{{ old('ranks.'.$inscription->utilisateur_id, $resultat?->rang) }}"
