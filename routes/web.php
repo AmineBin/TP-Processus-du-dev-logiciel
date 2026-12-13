@@ -1,12 +1,27 @@
 <?php
 
+use App\Http\Controllers\Admin\OrganizerRequestController as AdminOrganizerRequestController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\OrganizerRegistrationController;
+use App\Http\Controllers\OrganizerRequestController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\TournamentController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
+
+// Demandes organisateur : routes web, session et CSRF existants, réponses JSON pour le frontend.
+Route::middleware(['json', 'active'])->group(function (): void {
+    Route::post('/organizer-requests', [OrganizerRequestController::class, 'store'])
+        ->middleware(['guest', 'throttle:6,1,organizer-requests'])->name('organizer-requests.store');
+
+    Route::prefix('admin/organizer-requests')->middleware(['auth', 'admin'])->name('admin.organizer-requests.')->group(function (): void {
+        Route::get('/', [AdminOrganizerRequestController::class, 'index'])->name('index');
+        Route::get('/{id}', [AdminOrganizerRequestController::class, 'show'])->whereNumber('id')->name('show');
+        Route::post('/{id}/approve', [AdminOrganizerRequestController::class, 'approve'])->whereNumber('id')->name('approve');
+        Route::post('/{id}/reject', [AdminOrganizerRequestController::class, 'reject'])->whereNumber('id')->name('reject');
+    });
+});
 
 // Ce fichier ne déclare que les URL, leurs contrôleurs et les contrôles d’accès.
 Route::middleware('active')->group(function (): void {
@@ -17,14 +32,33 @@ Route::middleware('active')->group(function (): void {
         Route::post('/login', [UserController::class, 'login'])->middleware('throttle:6,1')->name('login.store');
         Route::get('/register', [UserController::class, 'showRegistrationForm'])->name('register');
         Route::post('/register', [UserController::class, 'register'])->name('register.store');
-    });
+        
+        // Mot de passe oublié
+        Route::get('/mot-de-passe-oublie', [UserController::class, 'showForgotPasswordForm'])->name('password.request');
+        Route::post('/mot-de-passe-oublie', [UserController::class, 'sendResetLink'])
+            ->middleware('throttle:6,1')->name('password.email');
+        Route::get('/reinitialiser-mot-de-passe/{token}', [UserController::class, 'showResetPasswordForm'])
+            ->name('password.reset');
+        Route::post('/reinitialiser-mot-de-passe', [UserController::class, 'resetPassword'])
+            ->middleware('throttle:6,1')->name('password.update');
 
+        // Nouvel envoi du lien de confirmation
+        Route::post('/email/renvoyer', [UserController::class, 'resendVerification'])
+            ->middleware('throttle:6,1')->name('verification.send');
+    });
+    // Lien de confirmation reçu par e-mail (fonctionne connecté ou non)
+    Route::get('/email/verifier/{id}/{hash}', [UserController::class, 'verifyEmail'])
+        ->middleware(['signed', 'throttle:6,1'])->whereNumber('id')->name('verification.verify');
     Route::middleware('auth')->group(function (): void {
         Route::middleware('organizer')->group(function (): void {
             Route::get('/tournament', [TournamentController::class, 'create'])->name('tournaments.create');
             Route::post('/tournament', [TournamentController::class, 'store'])->name('tournaments.store');
             Route::get('/organizer/registrations', [OrganizerRegistrationController::class, 'index'])
                 ->name('organizer.registrations');
+                        Route::post('/organizer/registrations/{id}/approve', [OrganizerRegistrationController::class, 'approve'])
+                ->whereNumber('id')->name('organizer.registrations.approve');
+            Route::post('/organizer/registrations/{id}/reject', [OrganizerRegistrationController::class, 'reject'])
+                ->whereNumber('id')->name('organizer.registrations.reject');
         });
 
         Route::post('/logout', [UserController::class, 'logout'])->name('logout');
