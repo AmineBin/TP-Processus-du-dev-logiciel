@@ -16,6 +16,9 @@
             <li>
                 <a href="{{ route('sport') }}" @if (request()->routeIs('sport')) class="is-active" aria-current="page" @endif>Tournois</a>
             </li>
+            <li>
+                <a href="{{ route('leaderboard') }}" @if (request()->routeIs('leaderboard')) class="is-active" aria-current="page" @endif>Classement</a>
+            </li>
 
             @if ($utilisateur->isOrganizer())
                 <li>

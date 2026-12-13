@@ -1,42 +1,19 @@
-<!DOCTYPE html>
-<html lang="fr">
+@extends('layouts.app')
 
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+@section('title', 'Mot de passe oublié')
+@section('heading', 'Mot de passe oublié')
+@section('body-class', 'register-page')
 
-    <title>Mot de passe oublié</title>
-
-    <!-- Même feuilles de style que la connexion et l’inscription -->
+@push('styles')
     <link rel="stylesheet" href="{{ asset('css/login.css') }}">
     <link rel="stylesheet" href="{{ asset('css/register.css') }}">
-</head>
+@endpush
 
-<body class="register-page">
-
-<header class="header">
-    <h1>Mot de passe oublié</h1>
-</header>
-
-<main class="container">
-
+@section('content')
     <form method="POST" action="{{ route('password.email') }}" class="card form-card register-form">
-
         @csrf
 
-        @if (session('success'))
-            <p class="success">{{ session('success') }}</p>
-        @endif
-
-        @if ($errors->any())
-            <div class="error-message">
-                @foreach ($errors->all() as $error)
-                    <p>{{ $error }}</p>
-                @endforeach
-            </div>
-        @endif
-
-        <p>Saisis l’adresse e-mail de ton compte : tu recevras un lien pour choisir un nouveau mot de passe.</p>
+        <p class="form-intro">Saisis l’adresse e-mail de ton compte : tu recevras un lien pour choisir un nouveau mot de passe.</p>
 
         <div style="grid-column: 1 / -1;">
             <label for="email">Adresse e-mail</label>
@@ -44,15 +21,10 @@
                 value="{{ old('email') }}" placeholder="dio.brando@gmail.com" required autofocus>
         </div>
 
-        <button type="submit">Envoyer le lien</button>
+        <button type="submit" class="btn btn-primary">Envoyer le lien</button>
 
         <p>
             <a href="{{ route('login') }}">Retour à la connexion</a>
         </p>
-
     </form>
-
-</main>
-
-</body>
-</html>
+@endsection

@@ -1,21 +1,19 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Classement - Sport &amp; Tournois</title>
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/leaderboard.css') }}">
-</head>
-<body>
-<header class="header">
-    @include('partials.profile-link')
-    <h1>Classement</h1>
-    <p>Découvre les joueurs les mieux classés et les rangs à gravir.</p>
-</header>
+@extends('layouts.app')
 
-<main class="leaderboard-container">
-    <a class="back" href="{{ route('home') }}">← Retour à l’accueil</a>
+@section('title', 'Classement')
+@section('heading', 'Classement')
+@section('subheading', 'Découvre les joueurs les mieux classés et les rangs à gravir.')
+@section('main-class', 'leaderboard-container')
+
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/leaderboard.css') }}">
+@endpush
+
+@push('scripts')
+    <script src="{{ asset('js/leaderboard.js') }}" defer></script>
+@endpush
+
+@section('content')
 
     <section class="leaderboard-section" aria-labelledby="rank-progression-title">
         <h2 id="rank-progression-title">Progression des rangs</h2>
@@ -93,9 +91,4 @@
         </p>
         <noscript><p class="leaderboard-intro">Active JavaScript pour choisir le nombre de joueurs et utiliser les flèches.</p></noscript>
     </section>
-</main>
-
-<footer class="footer"><p>© {{ date('Y') }} - Sport &amp; Tournois</p></footer>
-<script src="{{ asset('js/leaderboard.js') }}" defer></script>
-</body>
-</html>
+@endsection

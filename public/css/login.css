@@ -163,6 +163,12 @@ a {
     text-align: left;
 }
 
+.form-card p.form-intro {
+    /* Texte d'explication : il doit revenir à la ligne, contrairement aux liens. */
+    white-space: normal;
+    grid-column: 1 / -1;
+}
+
 .form-card p a {
     display: inline;
     width: auto;
