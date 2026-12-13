@@ -6,10 +6,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
 /** Utilisateur authentifiable, adapté aux noms de colonnes du schéma existant. */
 class User extends Authenticatable
 {
+    // Requis par les e-mails de réinitialisation et de confirmation (notify()).
+    use Notifiable;
+
     protected $table = 'utilisateur';
 
     // Auth::attempt() lit ce champ, et non une colonne « password » inexistante.
