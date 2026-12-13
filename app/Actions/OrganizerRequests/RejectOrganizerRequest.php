@@ -6,8 +6,11 @@ use App\Exceptions\OrganizerRequestException;
 use App\Models\OrganizerRequest;
 use App\Models\Role;
 use App\Models\User;
+use App\Notifications\OrganizerRequestRejected;
 use App\Support\ErrorHandler;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+use Throwable;
 
 /** Refus tracé, sans création de compte ni conservation d’un hachage devenu inutile. */
 class RejectOrganizerRequest
@@ -19,7 +22,7 @@ class RejectOrganizerRequest
             throw new OrganizerRequestException(ErrorHandler::ADMIN_REQUIRED, 403);
         }
 
-        return DB::transaction(function () use ($id, $admin, $reason): OrganizerRequest {
+        $application = DB::transaction(function () use ($id, $admin, $reason): OrganizerRequest {
             $application = OrganizerRequest::query()->lockForUpdate()->findOrFail($id);
             if ($application->statut !== OrganizerRequest::PENDING) {
                 throw new OrganizerRequestException(ErrorHandler::ORGANIZER_REQUEST_ALREADY_PROCESSED);
@@ -37,5 +40,14 @@ class RejectOrganizerRequest
 
             return $application->loadMissing(['requestedRole', 'reviewer']);
         });
+
+        try {
+            Notification::route('mail', $application->email)
+                ->notify(new OrganizerRequestRejected($application->nom_utilisateur, $reason));
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+
+        return $application;
     }
 }

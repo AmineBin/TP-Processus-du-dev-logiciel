@@ -6,9 +6,11 @@ use App\Exceptions\OrganizerRequestException;
 use App\Models\OrganizerRequest;
 use App\Models\Role;
 use App\Models\User;
+use App\Notifications\OrganizerRequestApproved;
 use App\Support\ErrorHandler;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Throwable;
 
 /** Création atomique du compte et traitement de la demande, après autorisation admin. */
 class ApproveOrganizerRequest
@@ -20,7 +22,7 @@ class ApproveOrganizerRequest
             throw new OrganizerRequestException(ErrorHandler::ADMIN_REQUIRED, 403);
         }
 
-        return DB::transaction(function () use ($id, $admin): OrganizerRequest {
+        $application = DB::transaction(function () use ($id, $admin): OrganizerRequest {
             $application = OrganizerRequest::query()->lockForUpdate()->findOrFail($id);
             if ($application->statut !== OrganizerRequest::PENDING) {
                 throw new OrganizerRequestException(ErrorHandler::ORGANIZER_REQUEST_ALREADY_PROCESSED);
@@ -67,7 +69,16 @@ class ApproveOrganizerRequest
             $application->mot_de_passe_hash = '';
             $application->save();
 
-            return $application->loadMissing(['requestedRole', 'reviewer']);
+            return $application->loadMissing(['requestedRole', 'reviewer', 'createdUser']);
         });
+
+        // Après validation de la transaction : une panne d’e-mail n’annule pas l’approbation.
+        try {
+            $application->createdUser->notify(new OrganizerRequestApproved);
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+
+        return $application;
     }
 }

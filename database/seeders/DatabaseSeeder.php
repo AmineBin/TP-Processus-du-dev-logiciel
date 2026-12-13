@@ -156,6 +156,8 @@ class DatabaseSeeder extends Seeder
         }
 
         return DB::table('utilisateur')->insertGetId([
+            // Comptes de démonstration : adresse considérée comme confirmée.
+            'email_verified_at' => now(),
             ...$attributes,
             'email' => $email,
             'nom_utilisateur' => $username,
