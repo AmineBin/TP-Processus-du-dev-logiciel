@@ -33,9 +33,8 @@ final class LeaderboardRank
      */
     public static function fromPoints(int $points): array
     {
-        if ($points < 0) {
-            throw new InvalidArgumentException('Les points ne peuvent pas être négatifs.');
-        }
+        // Les points ne descendent jamais sous 0, mais on sécurise l'affichage.
+        $points = max(0, $points);
 
         foreach (array_reverse(self::RANKS) as $rank) {
             if ($points >= $rank['min_points']) {

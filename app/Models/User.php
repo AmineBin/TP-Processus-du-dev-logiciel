@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 /** Utilisateur authentifiable, adapté aux noms de colonnes du schéma existant. */
@@ -72,5 +73,11 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Tournament::class, 'inscription', 'utilisateur_id', 'tournoi_id')
             ->withPivot('id', 'date_inscription', 'statut_id');
+    }
+
+    /** @return HasOne<GeneralRanking, $this> Score global de classement. */
+    public function generalRanking(): HasOne
+    {
+        return $this->hasOne(GeneralRanking::class, 'utilisateur_id');
     }
 }

@@ -522,6 +522,81 @@ a:focus-visible {
     font-weight: 600;
 }
 
+.registration-notice {
+    margin-top: 20px;
+    padding: 12px 15px;
+
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 9px;
+
+    background: rgba(255, 255, 255, 0.06);
+    color: #e5e7eb;
+
+    font-weight: 600;
+}
+
+.registration-notice__label {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 4px 10px;
+
+    border-radius: 999px;
+
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+/* Clôture = date limite dépassée (temps) */
+.registration-notice--closed {
+    border-color: rgba(251, 191, 36, 0.45);
+    background: rgba(251, 191, 36, 0.1);
+    color: #fde68a;
+}
+
+.registration-notice--closed .registration-notice__label {
+    background: rgba(251, 191, 36, 0.2);
+    color: #fbbf24;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+}
+
+/* Complet = plus de place (capacité) */
+.registration-notice--full {
+    border-color: rgba(248, 113, 113, 0.45);
+    background: rgba(248, 113, 113, 0.1);
+    color: #fecaca;
+}
+
+.registration-notice--full .registration-notice__label {
+    background: rgba(248, 113, 113, 0.2);
+    color: #f87171;
+    border: 1px solid rgba(248, 113, 113, 0.45);
+}
+
+.tournament-state-badge {
+    display: inline-block;
+    margin: 0 0 10px 0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.tournament-state-badge--closed {
+    background: rgba(251, 191, 36, 0.18);
+    color: #fbbf24;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+}
+
+.tournament-state-badge--full {
+    background: rgba(248, 113, 113, 0.18);
+    color: #f87171;
+    border: 1px solid rgba(248, 113, 113, 0.45);
+}
+
 
 /* ========================================
    10. MESSAGES DE CONFIRMATION ET ERREUR
