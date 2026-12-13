@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\GeneralRanking;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\ErrorHandler;
@@ -69,9 +70,22 @@ class AuthenticationIntegrationTest extends TestCase
         $this->get('/login')->assertRedirect('/home');
     }
 
-    public function test_leaderboard_shows_static_ranks_in_requested_order(): void
+    public function test_leaderboard_ranks_players_by_their_stored_score(): void
     {
         $user = User::where('email', 'test@example.com')->firstOrFail();
+        $roleId = $user->role_id;
+        for ($i = 1; $i <= 29; $i++) {
+            $player = User::forceCreate([
+                'nom_utilisateur' => $i === 1 ? 'Astra' : 'joueur'.$i,
+                'mot_de_passe_hash' => Hash::make('password'),
+                'date_naissance' => '2000-01-01',
+                'email' => "joueur{$i}@example.com",
+                'numero_telephone' => '0600000000',
+                'role_id' => $roleId,
+            ]);
+            GeneralRanking::create(['utilisateur_id' => $player->id, 'score' => $i === 1 ? 14000 : 100 * $i]);
+        }
+
         $this->actingAs($user)->get('/home')
             ->assertOk()->assertSee(route('leaderboard'), false)->assertSee('Voir le classement');
 
@@ -88,7 +102,9 @@ class AuthenticationIntegrationTest extends TestCase
             ->assertViewHas('ranks', fn ($ranks) => array_column($ranks, 'name') === [
                 'Fer', 'Bronze', 'Argent', 'Or', 'Platine', 'Diamant', 'Immortel', 'MAÎTRE',
             ])
-            ->assertViewHas('leaderboard', fn ($players) => count($players) === 30);
+            ->assertViewHas('leaderboard', fn ($players) => count($players) === 30
+                && ! in_array('admin', array_column($players, 'player'), true)
+                && $players[0]['player'] === 'Astra' && $players[0]['points'] === 14000);
 
         $this->assertMatchesRegularExpression(
             '/data-leaderboard-index="10"\s+hidden/',
