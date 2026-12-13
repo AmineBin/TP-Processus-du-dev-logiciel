@@ -1441,6 +1441,17 @@ button:disabled {
     text-transform: uppercase;
 }
 
+/* Champ de rang de la page Résultats : même apparence sombre que les autres champs. */
+.rank-input {
+    width: 5rem;
+    padding: var(--space-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    text-align: center;
+}
+
 /* --- Alertes unifiées --- */
 
 .alert {
