@@ -137,9 +137,11 @@ class TournamentController extends Controller
             'tri' => $data['tri'] ?? 'date_asc',
         ];
 
-        // 2. Toute la catégorie (pour « Mes inscriptions ») + liste filtrée
+        // 2. Toute la catégorie (pour « Mes inscriptions ») + liste filtrée paginée.
+        // Les cartes de tournoi sont hautes : 6 par page évitent un défilement interminable.
         $tousLesTournois = (clone $query)->orderBy('date_debut')->get();
-        $tournois = $this->appliquerFiltres(clone $query, $filtres)->get();
+        $tournois = $this->appliquerFiltres(clone $query, $filtres)
+            ->paginate(6)->withQueryString();
 
         $inscriptions = $request->user()->registrations()->with('status')
             ->whereIn('tournoi_id', $tousLesTournois->modelKeys())->get()->keyBy('tournoi_id');
@@ -227,7 +229,8 @@ class TournamentController extends Controller
                 in_array($statut, $connus, true),
                 fn ($query) => $query->whereHas('status', fn ($s) => $s->where('code', $statut)),
             )
-            ->orderBy('date_inscription')->orderBy('id')->get();
+            ->orderBy('date_inscription')->orderBy('id')
+            ->paginate(10)->withQueryString();
 
         // Les compteurs décrivent le tournoi entier, indépendamment du filtre affiché.
         $parStatut = $tournoi->registrations()->with('status')->get()

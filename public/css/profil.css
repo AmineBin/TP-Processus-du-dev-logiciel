@@ -3,21 +3,8 @@
    1. VARIABLES ET BASE
    ======================================== */
 
-:root {
-    --bg: #0f1117;
-    --surface: #191d29;
-    --surface-hover: #222738;
-    --text: #eef0f7;
-    --muted: #9ba3b7;
-    --purple: #7867f0;
-    --purple-hover: #6352df;
-    --turquoise: #00cec9;
-    --border: #30364a;
-    --success: #22c55e;
-    --danger: #ef4444;
-    --radius: 14px;
-    --shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-}
+/* Les tokens viennent de tokens.css. Ne jamais les redéclarer ici :
+   une redéclaration écraserait la palette globale sur cette seule page. */
 
 * {
     box-sizing: border-box;
@@ -64,9 +51,9 @@ a:focus-visible {
     color: white;
     background: linear-gradient(
         125deg,
-        #5140c9,
-        #7867f0 55%,
-        #00bdb8
+        var(--primary-deep),
+        var(--primary) 55%,
+        var(--accent-deep)
     );
 }
 
@@ -193,7 +180,7 @@ a:focus-visible {
     border: 1px solid rgba(120, 103, 240, 0.4);
     border-radius: 20px;
     background: rgba(120, 103, 240, 0.12);
-    color: #c9c1ff;
+    color: var(--primary-light);
     font-size: 0.85rem;
     font-weight: 700;
 }
@@ -256,7 +243,7 @@ a:focus-visible {
     border: 1px solid rgba(239, 68, 68, 0.4);
     border-radius: 9px;
     background: rgba(239, 68, 68, 0.1);
-    color: #fca5a5;
+    color: var(--danger-light);
     font-weight: 700;
     transition: 0.2s ease;
 }

@@ -23,7 +23,7 @@
     border: 1px solid var(--purple);
     border-radius: 999px;
     background: rgba(120, 103, 240, 0.12);
-    color: #c9c1ff;
+    color: var(--primary-light);
     font-size: 0.85rem;
     font-weight: 700;
 }

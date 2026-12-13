@@ -109,7 +109,7 @@ class DemoSeederAdminPanelTest extends TestCase
 
             $this->actingAs($this->admin)->post(route('admin.panel.approve', $application->id))
                 ->assertRedirect(route('admin.panel'))
-                ->assertSessionHas('status', 'Demande approuvée, compte organisateur créé.');
+                ->assertSessionHas('success', 'Demande approuvée, compte organisateur créé.');
 
             $this->assertSame(OrganizerRequest::APPROVED, $application->refresh()->statut);
             $this->assertTrue(User::findOrFail($application->utilisateur_cree_id)->isOrganizer());

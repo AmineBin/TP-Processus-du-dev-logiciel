@@ -71,7 +71,7 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->admin)
             ->post(route('admin.panel.approve', $application->id))
             ->assertRedirect(route('admin.panel'))
-            ->assertSessionHas('status', 'Demande approuvée, compte organisateur créé.');
+            ->assertSessionHas('success', 'Demande approuvée, compte organisateur créé.');
 
         $application->refresh();
         $this->assertSame(OrganizerRequest::APPROVED, $application->statut);
@@ -92,7 +92,7 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->admin)
             ->post(route('admin.panel.reject', $application->id), ['reason' => 'Dossier incomplet.'])
             ->assertRedirect(route('admin.panel'))
-            ->assertSessionHas('status', 'Demande refusée.');
+            ->assertSessionHas('success', 'Demande refusée.');
 
         $application->refresh();
         $this->assertSame(OrganizerRequest::REJECTED, $application->statut);
@@ -170,12 +170,18 @@ class AdminPanelTest extends TestCase
     {
         $this->application();
 
-        $response = $this->actingAs($this->admin)->get(self::PANEL)->assertOk();
-        $html = $response->getContent();
+        $application = OrganizerRequest::forOrganizers()->pending()->firstOrFail();
+        $html = $this->actingAs($this->admin)->get(self::PANEL)->assertOk()->getContent();
 
         // Sans jeton, VerifyCsrfToken rejetterait les deux actions en production.
-        $this->assertStringContainsString('name="_token"', $html);
-        $this->assertSame(2, substr_count($html, 'name="_token"'));
+        // Le total de la page inclut la déconnexion : on compte les formulaires d'action.
+        foreach (['approve', 'reject'] as $action) {
+            $this->assertStringContainsString(
+                'action="'.route('admin.panel.'.$action, $application->id).'"',
+                $html,
+            );
+        }
+        $this->assertSame(3, substr_count($html, 'name="_token"'));
         $this->assertStringContainsString('name="reason"', $html);
         $this->assertStringContainsString('method="POST"', $html);
         $this->assertStringContainsString(csrf_token(), $html);

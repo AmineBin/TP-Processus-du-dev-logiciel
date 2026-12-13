@@ -11,7 +11,7 @@
 }
 
 .registration-state-confirmed {
-    color: #86efac;
+    color: var(--success-light);
     background: #22c55e14;
 }
 
@@ -21,7 +21,7 @@
 }
 
 .registration-state-cancelled {
-    color: #fca5a5;
+    color: var(--danger-light);
     background: #ef444414;
 }
 

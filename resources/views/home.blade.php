@@ -1,29 +1,17 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tournois</title>
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-</head>
-<body>
-<header class="header">
-    @include('partials.profile-link')
-    <h1>Tournois</h1>
-    <p>Choisissez une catégorie</p>
-</header>
+@extends('layouts.app')
 
-<main class="container">
-    @if (session('error'))
-        <p class="error" role="alert">{{ session('error') }}</p>
-    @endif
+@section('title', 'Tournois')
+@section('heading', 'Tournois')
+@section('subheading', 'Choisissez une catégorie')
 
+@section('content')
+    {{-- Les accès par rôle sont dans la navigation ; on garde ici les raccourcis de parcours. --}}
     @if (auth()->user()->isOrganizer())
-        <a class="back" href="{{ route('tournaments.create') }}">Créer un tournoi</a>
-        <a class="btn-secondary" href="{{ route('organizer.registrations') }}">Valider les inscriptions</a>
+        <a class="btn btn-primary" href="{{ route('tournaments.create') }}">Créer un tournoi</a>
+        <a class="btn btn-ghost" href="{{ route('organizer.registrations') }}">Valider les inscriptions</a>
     @endif
     @if (auth()->user()->isAdmin())
-        <a class="btn-secondary" href="{{ route('admin.panel') }}">Valider les organisateurs</a>
+        <a class="btn btn-ghost" href="{{ route('admin.panel') }}">Valider les organisateurs</a>
     @endif
     <a class="back" href="{{ route('sport') }}">Voir tous les tournois</a>
 
@@ -42,6 +30,4 @@
             </ul>
         </section>
     @endforeach
-</main>
-</body>
-</html>
+@endsection
