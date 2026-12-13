@@ -87,7 +87,7 @@
 
         <div>
             <label for="nombre_max_participants">Nombre maximum de participants</label>
-            <input type="number" id="nombre_max_participants" name="nombre_max_participants" value="{{ old('nombre_max_participants') }}" min="1" max="2147483647" step="1" placeholder="Ex. 16" required aria-invalid="{{ $errors->has('nombre_max_participants') ? 'true' : 'false' }}">
+            <input type="number" id="nombre_max_participants" name="nombre_max_participants" value="{{ old('nombre_max_participants') }}" min="2" max="2147483647" step="1" placeholder="Ex. 16" required aria-invalid="{{ $errors->has('nombre_max_participants') ? 'true' : 'false' }}">
         </div>
 
         <button type="submit" class="btn btn-primary" @disabled($categories->isEmpty() || $statuts->isEmpty())>Créer le tournoi</button>

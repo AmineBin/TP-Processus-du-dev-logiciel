@@ -8,6 +8,7 @@ use App\Http\Requests\StoreTournamentRequest;
 use App\Models\Category;
 use App\Models\RegistrationStatus;
 use App\Models\Tournament;
+use App\Models\TournamentRanking;
 use App\Models\TournamentRegistration;
 use App\Models\TournamentStatus;
 use App\Support\ErrorHandler;
@@ -83,7 +84,7 @@ class TournamentController extends Controller
     public function index(Request $request, ?string $name = null): View|JsonResponse|RedirectResponse
     {
         $category = null;
-        $query = Tournament::query()->with('category')
+        $query = Tournament::query()->with(['category', 'status'])
             ->withCount(['registrations as active_registrations_count' => fn ($registrations) => $registrations->active()]);
         $disciplines = Category::disciplines();
 
@@ -183,6 +184,10 @@ class TournamentController extends Controller
             ->when($filtres['date_max'], fn (Builder $q, string $d) => $q->where('tournoi.date_debut', '<=', Carbon::parse($d)->endOfDay()))
             ->when($filtres['ouverts'], function (Builder $q): void {
                 $now = now();
+                $q->whereDoesntHave('status', fn (Builder $status) => $status->whereIn('code', [
+                    TournamentStatus::TERMINE,
+                    TournamentStatus::ANNULE,
+                ]));
                 // Date limite non dépassée...
                 $q->where(fn (Builder $date) => $date
                     ->where('tournoi.date_limite_inscription', '>=', $now)
@@ -218,7 +223,7 @@ class TournamentController extends Controller
      */
     public function participants(Request $request, int $id): View|JsonResponse|RedirectResponse
     {
-        $tournoi = Tournament::query()->with(['category', 'organizer'])->findOrFail($id);
+        $tournoi = Tournament::query()->with(['category', 'organizer', 'status'])->findOrFail($id);
         $utilisateur = $request->user();
 
         if (! $utilisateur->isAdmin() && $tournoi->organisateur_id !== $utilisateur->id) {
@@ -247,6 +252,9 @@ class TournamentController extends Controller
             'statuts' => $connus,
             'parStatut' => $parStatut,
             'actifs' => $parStatut->only(RegistrationStatus::ACTIVE_CODES)->sum(),
+            // Le gagnant est le rang 1 enregistré sur la page Résultats.
+            'gagnant' => TournamentRanking::query()->with('user')
+                ->where('tournoi_id', $tournoi->id)->where('rang', 1)->first()?->user,
         ]);
     }
 
@@ -267,6 +275,21 @@ class TournamentController extends Controller
                 $request,
                 ErrorHandler::REGISTRATION_NOT_FOUND,
                 404,
+                'tournament.participants',
+                routeParameters: ['id' => $id],
+            );
+
+            return $response;
+        }
+
+        $tournoi = Tournament::query()->with('status')->findOrFail($id);
+        if ($tournoi->isClosed()
+            && ($request->user()->isAdmin() || (int) $tournoi->organisateur_id === (int) $request->user()->id)) {
+            /** @var RedirectResponse $response */
+            $response = ErrorHandler::respond(
+                $request,
+                ErrorHandler::TOURNAMENT_ALREADY_CLOSED,
+                409,
                 'tournament.participants',
                 routeParameters: ['id' => $id],
             );
@@ -306,6 +329,55 @@ class TournamentController extends Controller
             ->with('success', 'Participant retiré du tournoi.');
     }
 
+    /**
+     * Annule un tournoi qui n’est pas encore clôturé. Aucun point n’est attribué :
+     * la fin normale d’un tournoi passe par la saisie des résultats (TournamentResultController).
+     */
+    public function cancel(Request $request, int $id): JsonResponse|RedirectResponse
+    {
+        $utilisateur = $request->user();
+
+        $error = DB::transaction(function () use ($utilisateur, $id): ?string {
+            $tournoi = Tournament::query()->with('status')->lockForUpdate()->findOrFail($id);
+            if (! $utilisateur->isAdmin() && (int) $tournoi->organisateur_id !== (int) $utilisateur->id) {
+                return ErrorHandler::TOURNAMENT_CLOSE_FORBIDDEN;
+            }
+            if ($tournoi->isClosed()) {
+                return ErrorHandler::TOURNAMENT_ALREADY_CLOSED;
+            }
+
+            $annule = TournamentStatus::query()->where('code', TournamentStatus::ANNULE)->first();
+            if ($annule === null) {
+                return ErrorHandler::TOURNAMENT_CLOSE_FAILED;
+            }
+
+            $tournoi->status()->associate($annule);
+            $tournoi->save();
+
+            return null;
+        });
+
+        if ($error !== null) {
+            $status = match ($error) {
+                ErrorHandler::TOURNAMENT_CLOSE_FORBIDDEN => 403,
+                ErrorHandler::TOURNAMENT_ALREADY_CLOSED => 409,
+                default => 503,
+            };
+
+            return ErrorHandler::respond($request, $error, $status, 'tournament.participants', routeParameters: ['id' => $id]);
+        }
+
+        $message = 'Tournoi annulé.';
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $message,
+                'redirect_url' => route('tournament.participants', ['id' => $id]),
+            ]);
+        }
+
+        return redirect()->route('tournament.participants', ['id' => $id])->with('success', $message);
+    }
+
     /** Affiche la situation réelle et le formulaire seulement lorsque la participation est possible. */
     public function showRegistration(Request $request, int $id): View
     {
@@ -319,7 +391,9 @@ class TournamentController extends Controller
             'utilisateur' => $request->user(),
             'inscription' => $inscription,
             'dejaInscrit' => $inscription?->isActive() ?? false,
-            'inscriptionsFermees' => $tournoi->registrationDeadlinePassed(),
+            'estOrganisateur' => (int) $tournoi->organisateur_id === (int) $request->user()->id,
+            'inscriptionsFermees' => $tournoi->isClosed() || $tournoi->registrationDeadlinePassed(),
+            'tournoiCloture' => $tournoi->isClosed(),
             'tournoiComplet' => $tournoi->nombre_max_participants !== null
                 && $tournoi->active_registrations_count >= $tournoi->nombre_max_participants,
         ]);
@@ -334,6 +408,12 @@ class TournamentController extends Controller
                 $tournoi = Tournament::query()->lockForUpdate()->findOrFail($id);
                 $inscription = $request->user()->registrations()->with('status')->where('tournoi_id', $id)->first();
 
+                if ((int) $tournoi->organisateur_id === (int) $request->user()->id) {
+                    return ErrorHandler::TOURNAMENT_ORGANIZER_CANNOT_REGISTER;
+                }
+                if ($tournoi->isClosed()) {
+                    return ErrorHandler::TOURNAMENT_REGISTRATION_CLOSED;
+                }
                 if ($inscription?->isActive()) {
                     return ErrorHandler::TOURNAMENT_ALREADY_REGISTERED;
                 }
@@ -366,8 +446,11 @@ class TournamentController extends Controller
         }
 
         if ($error !== null) {
-            $status = in_array($error, [ErrorHandler::TOURNAMENT_REGISTRATION_UNAVAILABLE, ErrorHandler::TOURNAMENT_REGISTRATION_FAILED], true)
-                ? 503 : 409;
+            $status = match ($error) {
+                ErrorHandler::TOURNAMENT_REGISTRATION_UNAVAILABLE, ErrorHandler::TOURNAMENT_REGISTRATION_FAILED => 503,
+                ErrorHandler::TOURNAMENT_ORGANIZER_CANNOT_REGISTER => 403,
+                default => 409,
+            };
 
             return ErrorHandler::respond($request, $error, $status, 'tournament.registration', routeParameters: ['id' => $id]);
         }

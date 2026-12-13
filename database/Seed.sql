@@ -75,7 +75,15 @@ VALUES
      'HASH_TEST_1', 'Jean', 'Dupont', '2026-10-12 13:14:18', TRUE, 1),
 
     ('joueur2', 'joueur2@example.com', '+33600000004', '2000-02-08',
-     'HASH_TEST_2', 'Marie', 'Martin', '2026-10-12 13:14:18', TRUE, 1);
+     'HASH_TEST_2', 'Marie', 'Martin', '2026-10-12 13:14:18', TRUE, 1),
+
+    ('johnny', 'johnny@example.test', '+33600000005', '1990-03-15',
+     'HASH_TEST_JOHNNY', 'Johnny', 'Organisateur', '2026-10-12 13:14:18', TRUE,
+     (SELECT id FROM role_utilisateur WHERE code = 'ORGANISATEUR')),
+
+    ('dio', 'dio@example.test', '+33600000006', '1995-06-20',
+     'HASH_TEST_DIO', 'Dio', 'Participant', '2026-10-12 13:14:18', TRUE,
+     (SELECT id FROM role_utilisateur WHERE code = 'UTILISATEUR'));
 
 
 -- ============================================
@@ -119,6 +127,30 @@ VALUES
         1
     );
 
+INSERT INTO tournoi
+    (nom, description, regles,
+     date_debut, date_fin, date_limite_inscription,
+     nombre_max_participants,
+     organisateur_id, categorie_id,
+     statut_id)
+SELECT
+    'Tournoi de Johnny',
+    'Tournoi de démonstration organisé par Johnny.',
+    'Deux participants minimum.',
+    DATE_ADD(NOW(), INTERVAL 14 DAY),
+    DATE_ADD(NOW(), INTERVAL 15 DAY),
+    DATE_ADD(NOW(), INTERVAL 10 DAY),
+    2,
+    utilisateur.id,
+    categorie.id,
+    statut_tournoi.id
+FROM utilisateur
+CROSS JOIN categorie
+CROSS JOIN statut_tournoi
+WHERE utilisateur.nom_utilisateur = 'johnny'
+  AND categorie.nom = 'FIFA'
+  AND statut_tournoi.code = 'OUVERT';
+
 
 -- ============================================
 -- INSCRIPTIONS
@@ -131,3 +163,12 @@ VALUES
     (3, 1, '2026-10-12 13:17:44', 2),
     (4, 1, '2026-10-12 13:17:44', 1),
     (2, 2, '2026-10-12 13:17:44', 2);
+
+INSERT INTO inscription (utilisateur_id, tournoi_id, date_inscription, statut_id)
+SELECT utilisateur.id, tournoi.id, NOW(), statut_inscription.id
+FROM utilisateur
+CROSS JOIN tournoi
+CROSS JOIN statut_inscription
+WHERE utilisateur.nom_utilisateur IN ('dio', 'joueur1')
+  AND tournoi.nom = 'Tournoi de Johnny'
+  AND statut_inscription.code = 'CONFIRMEE';

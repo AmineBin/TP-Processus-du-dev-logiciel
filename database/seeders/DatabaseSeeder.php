@@ -36,6 +36,7 @@ class DatabaseSeeder extends Seeder
                 ['code' => 'A_VENIR', 'libelle' => 'À venir'],
                 ['code' => 'EN_COURS', 'libelle' => 'En cours'],
                 ['code' => 'TERMINE', 'libelle' => 'Terminé'],
+                ['code' => 'ANNULE', 'libelle' => 'Annulé'],
             ];
 
             foreach ($tournamentStatuses as $status) {

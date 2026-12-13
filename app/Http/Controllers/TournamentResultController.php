@@ -38,7 +38,7 @@ class TournamentResultController extends Controller
 
     public function store(StoreTournamentResultsRequest $request, int $id, RankingService $ranking): JsonResponse|RedirectResponse
     {
-        $tournoi = Tournament::query()->findOrFail($id);
+        $tournoi = Tournament::query()->with('status')->findOrFail($id);
 
         if ($denied = $this->deny($request, $tournoi)) {
             return $denied;
@@ -50,13 +50,23 @@ class TournamentResultController extends Controller
             ->with('success', 'Résultats enregistrés : le tournoi est clôturé et les points sont attribués.');
     }
 
-    /** Refuse les autres comptes, puis toute saisie avant le début du tournoi. */
+    /** Refuse les autres comptes, puis toute saisie sur un tournoi annulé ou pas encore commencé. */
     private function deny(Request $request, Tournament $tournoi): JsonResponse|RedirectResponse|null
     {
         $utilisateur = $request->user();
 
         if (! $utilisateur->isAdmin() && $tournoi->organisateur_id !== $utilisateur->id) {
             return ErrorHandler::respond($request, ErrorHandler::TOURNAMENT_FORBIDDEN, 403, 'home');
+        }
+
+        if ($request->isMethod('post') && $tournoi->isCancelled()) {
+            return ErrorHandler::respond(
+                $request,
+                ErrorHandler::TOURNAMENT_ALREADY_CLOSED,
+                409,
+                'tournament.results',
+                routeParameters: ['id' => $tournoi->id],
+            );
         }
 
         if ($request->isMethod('post') && ! $this->started($tournoi)) {

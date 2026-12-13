@@ -1452,6 +1452,27 @@ button:disabled {
     text-align: center;
 }
 
+/* Top 10 de l’accueil : espacé des catégories, lien séparé de la liste qui défile. */
+.home-leaderboard {
+    margin-bottom: var(--space-6);
+}
+
+.home-leaderboard-more {
+    margin: var(--space-4) 0 0;
+}
+
+/* Actions de fin de tournoi sur la page Participants. */
+.tournament-close-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: var(--space-4) 0;
+}
+
+.tournament-close-actions form {
+    margin: 0;
+}
+
 /* --- Alertes unifiées --- */
 
 .alert {
