@@ -65,6 +65,10 @@
         <button type="submit">
             Se connecter
         </button>
+        
+        <p>
+            <a href="{{ route('password.request') }}">Mot de passe oublié ?</a>
+        </p>
 
         <div class="account-choice">
             <p>Pas encore de compte ? Je veux&nbsp;:</p>

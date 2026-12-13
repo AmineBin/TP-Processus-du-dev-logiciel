@@ -5,6 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Carbon\CarbonInterface;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Mail;
 
 /** Participation unique d’un utilisateur à un tournoi, avec son statut réel. */
 class TournamentRegistration extends Model
@@ -58,5 +61,40 @@ class TournamentRegistration extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->whereHas('status', fn (Builder $status) => $status->whereIn('code', RegistrationStatus::ACTIVE_CODES));
+    }
+
+        /**
+     * E-mail envoyé au joueur quand l’organisateur valide son inscription :
+     * lieu, dates, durée, lots à gagner et matériel à apporter.
+     */
+    public function envoyerMailValidation(): void
+    {
+        $this->loadMissing(['tournament', 'user']);
+        $tournoi = $this->tournament;
+        $debut = $tournoi->date_debut->locale('fr');
+
+        $mail = (new MailMessage)
+            ->greeting('Bonjour '.$this->user->nom_utilisateur.' !')
+            ->line('Bonne nouvelle : l’organisateur a validé ton inscription au tournoi « '.$tournoi->nom.' ».')
+            ->line('**Où :** '.($tournoi->lieu ?: 'lieu communiqué prochainement'))
+            ->line('**Quand :** le '.$debut->isoFormat('dddd D MMMM YYYY [à] HH[h]mm'))
+            ->line('**Durée :** '.($tournoi->date_fin
+                ? $debut->diffForHumans($tournoi->date_fin, CarbonInterface::DIFF_ABSOLUTE, false, 2)
+                : 'non précisée'))
+            ->line('**Lots à gagner :** '.($tournoi->lots ?: 'aucun lot annoncé'))
+            ->line('**Matériel à apporter :** '.($tournoi->materiel ?: 'aucun matériel particulier'));
+
+        if ($tournoi->regles) {
+            $mail->line('**Règlement :** '.$tournoi->regles);
+        }
+
+        $html = $mail
+            ->action('Voir mon inscription', route('tournament.registration', ['id' => $tournoi->id]))
+            ->salutation('Bon tournoi ! L’équipe Tournager')
+            ->render();
+
+        Mail::html((string) $html, fn ($message) => $message
+            ->to($this->user->email)
+            ->subject('Inscription validée : '.$tournoi->nom));
     }
 }

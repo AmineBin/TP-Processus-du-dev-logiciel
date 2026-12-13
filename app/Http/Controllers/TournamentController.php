@@ -194,4 +194,77 @@ class TournamentController extends Controller
             default => $query->orderBy('tournoi.date_debut'),
         };
     }
+        /** Affiche la situation réelle et le formulaire seulement lorsque la participation est possible. */
+    public function showRegistration(Request $request, int $id): View
+    {
+        $tournoi = Tournament::query()->with('category')
+            ->withCount(['registrations as active_registrations_count' => fn ($registrations) => $registrations->active()])
+            ->findOrFail($id);
+        $inscription = $request->user()->registrations()->with('status')->where('tournoi_id', $id)->first();
+
+        return view('inscription', [
+            'tournoi' => $tournoi,
+            'utilisateur' => $request->user(),
+            'inscription' => $inscription,
+            'dejaInscrit' => $inscription?->isActive() ?? false,
+            'inscriptionsFermees' => $tournoi->registrationDeadlinePassed(),
+            'tournoiComplet' => $tournoi->nombre_max_participants !== null
+                && $tournoi->active_registrations_count >= $tournoi->nombre_max_participants,
+        ]);
+    }
+
+    /** Inscrit ou réactive une participation annulée, sans doublon ni ID de statut fixe. */
+    public function register(Request $request, int $id): JsonResponse|RedirectResponse
+    {
+        try {
+            $error = DB::transaction(function () use ($request, $id): ?string {
+                // Sur MySQL, le verrou du tournoi sérialise les dernières places et les doublons.
+                $tournoi = Tournament::query()->lockForUpdate()->findOrFail($id);
+                $inscription = $request->user()->registrations()->with('status')->where('tournoi_id', $id)->first();
+
+                if ($inscription?->isActive()) {
+                    return ErrorHandler::TOURNAMENT_ALREADY_REGISTERED;
+                }
+                if ($tournoi->registrationDeadlinePassed()) {
+                    return ErrorHandler::TOURNAMENT_REGISTRATION_CLOSED;
+                }
+                if ($tournoi->nombre_max_participants !== null
+                    && $tournoi->registrations()->active()->count() >= $tournoi->nombre_max_participants) {
+                    return ErrorHandler::TOURNAMENT_FULL;
+                }
+
+                $pending = RegistrationStatus::where('code', RegistrationStatus::PENDING)->first();
+                if (! $pending || ($inscription && ! $inscription->isCancelled())) {
+                    return ErrorHandler::TOURNAMENT_REGISTRATION_UNAVAILABLE;
+                }
+
+                // Réutiliser le pivot annulé conserve son ID et respecte l’unicité utilisateur/tournoi.
+                $inscription ??= new TournamentRegistration;
+                $inscription->user()->associate($request->user());
+                $inscription->tournament()->associate($tournoi);
+                $inscription->status()->associate($pending);
+                $inscription->date_inscription = now();
+                $inscription->save();
+
+                return null;
+            });
+        } catch (QueryException $exception) {
+            report($exception);
+            $error = ErrorHandler::TOURNAMENT_REGISTRATION_FAILED;
+        }
+
+        if ($error !== null) {
+            $status = in_array($error, [ErrorHandler::TOURNAMENT_REGISTRATION_UNAVAILABLE, ErrorHandler::TOURNAMENT_REGISTRATION_FAILED], true)
+                ? 503 : 409;
+
+            return ErrorHandler::respond($request, $error, $status, 'tournament.registration', routeParameters: ['id' => $id]);
+        }
+
+        $message = 'Inscription enregistrée, en attente de validation par l’organisateur.';
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message, 'redirect_url' => route('tournament.registration', ['id' => $id])]);
+        }
+
+        return redirect()->route('tournament.registration', ['id' => $id])->with('success', $message);
+    }
 }

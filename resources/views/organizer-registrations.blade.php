@@ -41,8 +41,14 @@
                             <div class="user-email">Tournoi : {{ $demande->tournament->nom }}</div>
                         </div>
                         <div class="request-actions" aria-label="Actions pour {{ $demande->user->nom_utilisateur }}">
-                            <button type="button" class="button-accept">Accepter</button>
-                            <button type="button" class="button-refuse">Refuser</button>
+                            <form method="POST" action="{{ route('organizer.registrations.approve', ['id' => $demande->id]) }}">
+                                @csrf
+                                <button type="submit" class="button-accept">Accepter</button>
+                            </form>
+                            <form method="POST" action="{{ route('organizer.registrations.reject', ['id' => $demande->id]) }}">
+                                @csrf
+                                <button type="submit" class="button-refuse">Refuser</button>
+                            </form>
                         </div>
                     </li>
                 @endforeach
