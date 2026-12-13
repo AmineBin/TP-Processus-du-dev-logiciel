@@ -141,7 +141,7 @@ class TournamentController extends Controller
         // Les cartes de tournoi sont hautes : 6 par page évitent un défilement interminable.
         $tousLesTournois = (clone $query)->orderBy('date_debut')->get();
         $tournois = $this->appliquerFiltres(clone $query, $filtres)
-            ->paginate(6)->withQueryString();
+            ->paginate(9)->withQueryString();
 
         $inscriptions = $request->user()->registrations()->with('status')
             ->whereIn('tournoi_id', $tousLesTournois->modelKeys())->get()->keyBy('tournoi_id');

@@ -23,7 +23,21 @@
                 <li><strong>Date de fin :</strong> {{ $tournoi->date_fin?->format('d/m/Y à H:i') ?? 'Non définie' }}</li>
                 <li><strong>Date limite d'inscription :</strong> {{ $tournoi->date_limite_inscription?->format('d/m/Y à H:i') ?? 'Au début du tournoi' }}</li>
                 <li><strong>Nombre maximum de participants :</strong> {{ $tournoi->nombre_max_participants ?? 'Non limité' }}</li>
+                @if ($tournoi->lieu)
+                    <li><strong>Lieu :</strong> {{ $tournoi->lieu }}</li>
+                @endif
+                @if ($tournoi->lots)
+                    <li><strong>Lots à gagner :</strong> {{ $tournoi->lots }}</li>
+                @endif
+                @if ($tournoi->materiel)
+                    <li><strong>Matériel à apporter :</strong> {{ $tournoi->materiel }}</li>
+                @endif
             </ul>
+
+            <div class="eligibility">
+                <h4>Règlement du tournoi</h4>
+                <p>{{ $tournoi->regles ?? 'Aucun règlement disponible.' }}</p>
+            </div>
 
             <h3>Informations du participant</h3>
             <p>{{ $utilisateur->nom_utilisateur }} — {{ $utilisateur->prenom }} {{ $utilisateur->nom }}</p>
