@@ -1,0 +1,357 @@
+
+/* ========================================
+   1. INSCRIPTION : STRUCTURE GÉNÉRALE
+======================================== */
+
+.register-page .header {
+    padding: 35px 20px;
+    background: var(--gradient-brand);
+}
+
+.register-page .header h1 {
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: 800;
+}
+
+.register-page .container {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 35px 24px;
+}
+
+/* ========================================
+   2. FORMULAIRE
+======================================== */
+
+.register-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 1rem 1.25rem;
+
+    max-width: none;
+    margin-bottom: 0;
+    padding: 2rem;
+
+    border: 1px solid var(--border);
+    border-radius: 14px;
+
+    background: var(--surface);
+    color: var(--text);
+
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}
+
+.register-form > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 0.35rem;
+}
+
+.register-form label {
+    margin: 5px 0;
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.register-form input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+
+    padding: 12px 14px;
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    background: var(--bg);
+    color: var(--text);
+
+    font-size: 1rem;
+
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.register-form input::placeholder {
+    color: var(--muted-dim);
+}
+
+.register-form input:hover {
+    border-color: var(--border-strong);
+}
+
+.register-form input:focus {
+    border-color: var(--primary);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(120, 103, 240, 0.18);
+}
+
+.register-form input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ========================================
+   3. CHOIX DU RÔLE
+======================================== */
+
+.register-form .role-selection {
+    grid-column: 1 / -1;
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    margin: 10px 0;
+}
+
+.register-form .role-selection > label {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.register-form .role-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.register-form .role-option {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 10px;
+
+    min-width: 0;
+    min-height: 135px;
+    padding: 18px;
+
+    border: 1px solid var(--border);
+    border-radius: 14px;
+
+    background: var(--surface);
+    color: var(--text);
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.register-form .role-option:hover {
+    background: var(--surface-hover);
+    border-color: var(--primary);
+    transform: translateY(-3px);
+}
+
+.register-form .role-option input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    min-height: 20px;
+    margin: 0;
+
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.register-form .role-option span {
+    color: var(--text);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.register-form .role-option small {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* Carte sélectionnée */
+
+.register-form .role-option:has(input:checked) {
+    border: 2px solid var(--primary);
+    background: var(--info-soft);
+
+    box-shadow: 0 0 0 3px rgba(120, 103, 240, 0.1);
+}
+
+.register-form .role-option:has(input:checked) span {
+    color: var(--primary-light);
+}
+
+.register-form .role-option:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* Rappel du délai de validation, visible seulement sous le choix du rôle */
+
+.register-form .role-note {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* ========================================
+   4. MESSAGES D'ERREUR
+======================================== */
+
+.register-form > .error-message {
+    display: block;
+    grid-column: 1 / -1;
+
+    padding: 14px;
+
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    border-radius: 9px;
+
+    background: var(--danger-soft);
+    color: var(--danger-light);
+
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.register-form .error-message p + p {
+    margin-top: 6px;
+}
+
+/* ========================================
+   5. BOUTON DE CRÉATION
+======================================== */
+
+.register-form > button {
+    grid-column: 1 / -1;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 48px;
+
+    margin-top: 10px;
+    padding: 12px 20px;
+
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    background: var(--primary);
+    color: white;
+
+    font-size: 1rem;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.register-form > button:hover {
+    background: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 20px rgba(120, 103, 240, 0.25);
+}
+
+.register-form > button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* ========================================
+   6. LIEN DE CONNEXION
+======================================== */
+
+.register-form > p {
+    grid-column: 1 / -1;
+
+    margin: 0;
+    color: var(--muted);
+
+    font-size: 0.9rem;
+    text-align: center;
+
+    overflow-wrap: anywhere;
+}
+
+.register-form > p a {
+    color: var(--accent);
+    font-weight: 700;
+    transition: color 0.2s ease;
+}
+
+.register-form > p a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+/* ========================================
+   7. RESPONSIVE : TABLETTES ET MOBILES
+======================================== */
+
+@media (max-width: 600px) {
+
+    .register-page .header {
+        padding: 30px 16px;
+    }
+
+    .register-page .container {
+        padding: 22px 16px;
+    }
+
+    .register-form {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.85rem;
+        padding: 1.25rem;
+    }
+
+    .register-form .role-options {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .register-form .role-option {
+        min-height: 110px;
+        padding: 15px;
+    }
+
+    .register-form > button {
+        margin-top: 5px;
+    }
+}
+
+/* ========================================
+   8. PETITS ÉCRANS
+======================================== */
+
+@media (max-width: 380px) {
+
+    .register-page .header h1 {
+        font-size: 1.7rem;
+    }
+
+    .register-form {
+        padding: 1rem;
+    }
+
+    .register-form .role-option span {
+        font-size: 1rem;
+    }
+}
+
+/* ========================================
+   9. ACCESSIBILITÉ
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .register-form *,
+    .register-form *::before,
+    .register-form *::after {
+        transition-duration: 0.01ms !important;
+    }
+}

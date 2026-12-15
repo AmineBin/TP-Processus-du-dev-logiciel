@@ -1,0 +1,300 @@
+/*
+    Cette feuille déclarait sa propre palette bleue en :root, ce qui écrasait
+    --bg, --text, --accent, --border et --radius pour les pages de connexion et
+    d'inscription : elles ne ressemblaient pas au reste du site.
+    On ne garde que les noms qui lui sont propres, branchés sur les tokens.
+*/
+:root {
+    --card: var(--surface);
+    --card-hover: var(--surface-hover);
+    --accent-hover: var(--primary-hover);
+    --accent-2: var(--accent);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.header {
+    padding: 3rem 1.5rem;
+    text-align: center;
+    /* Même bandeau que le reste du site, au lieu d'un aplat différent. */
+    background: var(--gradient-brand);
+}
+
+.header h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 800;
+}
+
+.header p {
+    margin-top: 0.5rem;
+    opacity: 0.85;
+}
+
+.container {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+}
+
+.section {
+    margin-bottom: 2.5rem;
+}
+
+.section h2 {
+    margin-bottom: 1rem;
+    padding-left: 0.8rem;
+    border-left: 4px solid var(--primary);
+    font-size: 1.4rem;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 1rem;
+    list-style: none;
+}
+
+.card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100px;
+    padding: 1.2rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: center;
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    background: var(--card-hover);
+    border-color: var(--primary);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+}
+
+.form-card:hover {
+    background: var(--card);
+    border-color: var(--border);
+    transform: none;
+    box-shadow: none;
+}
+
+.form-card {
+    display: grid;
+    gap: 1rem;
+    max-width: 680px;
+    margin: 0 auto 1.5rem;
+    text-align: left;
+}
+
+.form-card > div {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+}
+
+.form-card input {
+    width: 100%;
+    padding: 0.5rem 0.7rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font: inherit;
+}
+
+.form-card input:focus {
+    outline: none;
+}
+
+.form-card input[type="date"] {
+    color-scheme: dark;
+}
+
+.form-card input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    opacity: 0.8;
+}
+
+.form-card button {
+    grid-column: 1;
+    width: 100%;
+    padding: 0.6rem 1rem;
+    background: var(--primary);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius);
+    color: var(--text);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+}
+
+.form-card button:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+}
+
+.form-card p {
+    grid-column: 1;
+    margin-left: 10px;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.form-card p.form-intro {
+    /* Texte d'explication : il doit revenir à la ligne, contrairement aux liens. */
+    white-space: normal;
+    grid-column: 1 / -1;
+}
+
+.form-card p a {
+    display: inline;
+    width: auto;
+    height: auto;
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.form-card p a:hover {
+    color: var(--accent-hover);
+}
+
+.card a {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.back {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    color: var(--muted);
+    font-weight: 500;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.back:hover {
+    color: var(--accent-2);
+    transform: translateX(-4px);
+}
+
+.empty {
+    padding: 2rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--muted);
+    text-align: center;
+}
+
+.container h2 {
+    margin-bottom: 1.5rem;
+    font-size: 1.8rem;
+}
+
+@media (max-width: 600px) {
+    .header {
+        padding: 2rem 1rem;
+    }
+
+    .container {
+        padding: 2rem 1rem;
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+    }
+
+    .card {
+        min-height: 85px;
+        padding: 0.8rem;
+    }
+
+}
+
+@media (max-width: 380px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+/* ========================================
+   CHOIX DU PROFIL (utilisateur / organisateur)
+======================================== */
+
+.form-card .account-choice {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.form-card .account-choice p {
+    margin-left: 0;
+    white-space: normal;
+}
+
+.form-card .account-choice-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.form-card .account-choice-btn {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.form-card .account-choice-btn:hover,
+.form-card .account-choice-btn:focus-visible {
+    border-color: var(--primary);
+    background: var(--card-hover);
+}
+
+.form-card .account-choice-btn span {
+    font-weight: 700;
+}
+
+.form-card .account-choice-btn small {
+    color: var(--muted);
+}
+
+@media (max-width: 480px) {
+    .form-card .account-choice-buttons {
+        grid-template-columns: 1fr;
+    }
+}
