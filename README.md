@@ -1,6 +1,7 @@
 # Tournager — Plateforme d’organisation de tournois
 
 Projet réalisé dans le cadre du TP de processus du développement logiciel, avec la méthodologie **Scrum**. Tournager permet de consulter et d’organiser des tournois de sports, de jeux vidéo et de jeux de table.
+Nom des membres : Harouna Laeticia - Rénald Desire - Amine Binoumar - Elie Geagea
 
 ## Besoins du client — groupe 2
 
